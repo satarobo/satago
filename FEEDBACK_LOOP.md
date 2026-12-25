@@ -11,7 +11,7 @@ Thu thập → Phân tích → Nhận diện → Đề xuất → Thử → Đo 
 | Đo | So trước/sau: cải thiện ≥10% thì giữ, kém ≥5% thì khôi phục, còn lại hoặc thiếu mẫu (<200 hiển thị hay <100 lượt xem) là chưa rõ |
 | Học | Ghi bài học vào sổ, dùng cho đề xuất lời nhắc |
 
-Giới hạn: so sánh trước–sau theo thời gian, **không phải A/B test**, nên mùa vụ hoặc thay đổi của Google có thể làm sai. “Đo kết quả” bấm tay, chưa tự chạy theo lịch.
+Giới hạn: so sánh trước–sau theo thời gian, **không phải A/B test**, nên mùa vụ hoặc thay đổi của Google có thể làm sai. Tiến trình nền (`npm run worker`) phân tích số liệu thật mỗi ngày và đo các thử nghiệm đã được người duyệt áp dụng sau ít nhất 14 ngày (`config/business.ts`, `EXPERIMENT.minDays`): giữ hoặc khôi phục, ghi bài học. Chưa đủ mẫu thì chờ tiếp. Việc đề xuất và áp dụng thay đổi vẫn do người bấm.
 
 Chạy thử trọn vòng trên dữ liệu kiểm thử (chỉ trên CSDL riêng, được dùng trong `npm test` và `npm run test:e2e`): một thử nghiệm giữ, một khôi phục. Đó **không phải kết quả thật**.
 

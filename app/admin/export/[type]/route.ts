@@ -1,17 +1,22 @@
 import { db } from '@/db/client';
 import { keywords } from '@/db/schema';
 import { AppError } from '@/lib/errors';
-import { exportLeads } from '@/lib/leads';
+import { exportLeads, privacyAction } from '@/lib/leads';
 import { requirePermission } from '@/lib/rbac';
 import { getActor } from '@/lib/session';
 import { csvCell } from '@/lib/text';
 
-export async function GET(_req: Request, { params }: { params: Promise<{ type: string }> }) {
+export async function GET(req: Request, { params }: { params: Promise<{ type: string }> }) {
   const actor = await getActor();
   if (!actor) return new Response('Cần đăng nhập', { status: 401 });
   const { type } = await params;
   try {
     let csv: string;
+    if (type === 'lead') {
+      const id = new URL(req.url).searchParams.get('id') ?? '';
+      if (!/^[0-9a-f-]{36}$/.test(id)) return new Response('Không tìm thấy', { status: 404 });
+      return Response.json(await privacyAction(actor, id, 'access'), { headers: { 'content-disposition': 'attachment; filename="du-lieu-khach.json"', 'cache-control': 'no-store' } });
+    }
     if (type === 'leads') csv = await exportLeads(actor);
     else if (type === 'keywords') {
       requirePermission(actor, 'seo.read');

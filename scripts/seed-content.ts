@@ -24,7 +24,17 @@ const article = (slug: string, category: string, topicSlug: string, title: strin
   kind: 'article', slug, origin: 'sample', data: { title, category, topic: topicSlug, summary, body, sources: [src(file, part)], reviewerName: reviewer, keyword: title.toLowerCase(), ctaLabel: 'Trao đổi với SataGo', ctaHref: '/tu-van', metaTitle: title.slice(0, 70), metaDescription: summary.slice(0, 170) },
 });
 
+const landing = (slug: string, data: Record<string, any>): Seed => ({ kind: 'landing', slug, origin: 'real', data });
+
 export const SEEDS: Seed[] = [
+  landing('nha-truong', { title: 'Thiết kế hành trình trải nghiệm theo mục tiêu học tập', summary: 'Dành cho ban giám hiệu và giáo viên.', ctaLabel: 'Nhận đề xuất theo khối lớp',
+    needs: [['Mục tiêu gắn chương trình', 'Mỗi hoạt động nói rõ các em quan sát, làm và trình bày điều gì.'], ['Hồ sơ trước khi quyết định', 'Lịch trình, phân vai, đánh giá rủi ro và phương án thay thế.'], ['Đánh giá sau chuyến đi', 'Sản phẩm học tập, phản hồi của giáo viên và phụ huynh.']],
+    stepsTitle: 'Theo khối lớp', steps: [['Lớp 1–3', 'Quan sát, gọi tên, phân loại.'], ['Lớp 4–5', 'Đặt câu hỏi, phỏng vấn ngắn, trình bày.'], ['Lớp 6–9', 'Nêu giả thuyết, thu thập, giải thích.']],
+    programs: ['lang-nghe-dia-phuong', 'bao-tang-di-san', 'robot-va-nong-nghiep'] }),
+  landing('phu-huynh', { title: 'Cùng con khám phá thế giới thực', summary: 'Ba mẹ cần biết con sẽ làm gì, ai quản lý và liên hệ ai.', ctaLabel: 'Trao đổi với SataGo',
+    needs: [['Con học được gì', 'Mục tiêu và nhiệm vụ phù hợp lứa tuổi.'], ['Ai chăm lo nhóm của con', 'Người phụ trách và đầu mối liên hệ được thông báo trước.'], ['Khi có thay đổi', 'Có bước quyết định đi, hoãn hoặc đổi phương án.']],
+    stepsTitle: 'Đồng hành cùng con', steps: [['Trước chuyến đi', 'Cùng con chọn một câu hỏi.'], ['Trong chuyến đi', 'Giữ liên lạc qua đầu mối đã công bố.'], ['Sau chuyến đi', 'Nghe con kể và hỏi điều con ngạc nhiên.']],
+    programs: ['nong-trai-xanh', 'kham-pha-tu-lap', 'ngay-hoi-kham-pha'] }),
   category('ngoai-khoa-hoc-duong', 'Ngoại khóa học đường', 'Hoạt động ngoại khóa cho tiểu học và THCS tại nông trại, di tích, làng nghề, bảo tàng.'),
   category('stem-robotics', 'STEM và Robotics thực địa', 'Trải nghiệm khoa học, công nghệ gắn với đời sống, có thiết kế học tập.'),
   category('trai-he-ky-nang', 'Trại hè và kỹ năng sống', 'Chương trình rèn tự lập, hợp tác và khám phá nghề nghiệp.'),

@@ -7,9 +7,9 @@
 - [ ] Trước khi đưa lên Internet: các mục bảo mật trong README
 
 ## Còn thiếu so với đặc tả (xem docs/NGHIEM_THU.csv)
-- [ ] Nội dung trang Nhà trường / Phụ huynh sửa được qua CMS; danh sách chương trình khác nhau
-- [ ] Điểm đến: thông tin tiếp cận, ngày rà soát; hạn quyền ảnh
+- [ ] Hạn quyền ảnh
 - [ ] Cảnh báo kết nối ngoài (khi có kết nối)
 - [ ] Biểu đồ dashboard; đi sâu từ KPI
-- [ ] Chặn trùng mã chương trình; thứ tự trạng thái CRM; cảnh báo chưa lưu
-- [ ] Kết nối API GSC/GA4/Trends; lịch đo thử nghiệm tự động; sao lưu định kỳ
+- [ ] Thứ tự trạng thái CRM; cảnh báo chưa lưu
+- [ ] Kết nối API GSC/GA4/Trends; sao lưu định kỳ
+- [ ] Viết test cho các mục “có nhưng chưa test” và “một phần” trong ma trận

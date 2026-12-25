@@ -50,6 +50,7 @@ export async function createEntry(actor: Actor, kind: Kind, slugInput: string, d
   requirePermission(actor, perm(kind, 'edit'));
   const slug = slugify(slugInput || data.title || '');
   if (!slug) throw invalid('Cần tiêu đề hoặc đường dẫn.', { slug: 'Bắt buộc' });
+  await assertUniqueCode(kind, data, null);
   try {
     return await db.transaction(async (tx) => {
       const [entry] = await tx.insert(entries).values({ kind, namespace: kindSpec(kind).namespace, slug, origin }).returning();
@@ -63,11 +64,18 @@ export async function createEntry(actor: Actor, kind: Kind, slugInput: string, d
   }
 }
 
+async function assertUniqueCode(kind: string, data: Record<string, any>, selfId: string | null) {
+  if (kind !== 'program' || !data.code) return;
+  const rows = await db.select({ id: entries.id, data: revisions.data }).from(entries).innerJoin(revisions, eq(revisions.id, entries.latestRevisionId)).where(eq(entries.kind, 'program'));
+  if (rows.some((r) => r.id !== selfId && String(r.data.code ?? '').toLowerCase() === String(data.code).toLowerCase())) throw conflict(`Mã “${data.code}” đã dùng cho chương trình khác.`);
+}
+
 /** Mỗi lần lưu tạo phiên bản mới ở trạng thái nháp; bản đã xuất bản không đổi. */
 export async function saveRevision(actor: Actor, id: string, expectedVersion: number, data: Record<string, any>, note?: string) {
   const { entry, latest } = await getForEdit(actor, id);
   requirePermission(actor, perm(entry.kind, 'edit'));
   if (latest.version !== expectedVersion) throw conflict('Có người đã lưu phiên bản mới hơn. Tải lại trang trước khi sửa.');
+  await assertUniqueCode(entry.kind, data, id);
   try {
     const [rev] = await db.insert(revisions).values({ entryId: id, version: latest.version + 1, data, authorId: actor.id, note }).returning();
     await db.update(entries).set({ latestRevisionId: rev.id, updatedAt: new Date() }).where(eq(entries.id, id));

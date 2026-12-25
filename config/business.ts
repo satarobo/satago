@@ -82,7 +82,7 @@ export const DETECTORS = {
   costlyAgent: { minCostUsd: 5, maxAcceptance: 0.3, minRuns: 5 },
 } as const;
 
-export const EXPERIMENT = { minImpressions: 200, minViews: 100, keepLift: 0.1, rollbackDrop: -0.05 } as const;
+export const EXPERIMENT = { minDays: 14, minImpressions: 200, minViews: 100, keepLift: 0.1, rollbackDrop: -0.05 } as const;
 
 export const AI = {
   defaultModel: 'claude-opus-5-6',
@@ -107,4 +107,4 @@ export const BANNED_CLAIMS: { phrase: string; reason: string }[] = [
 ];
 
 // Đường dẫn mà bản vá tự nâng cấp không được phép đụng tới.
-export const PROTECTED_PATHS = ['lib/auth', 'lib/rbac', 'lib/crypto', 'lib/keys', 'lib/improve', 'lib/guard', 'lib/session', 'lib/leads', 'lib/audit', 'lib/http', 'app/admin/actions', 'app/admin/export', 'app/api/', 'db/', 'config/business', 'scripts/', 'package.json', 'package-lock.json', 'next.config', 'proxy.ts', 'docker-compose', '.githooks', '.gitleaks', '.gitignore', 'vitest.config', 'tests/'];
+export const PROTECTED_PATHS = ['lib/auth', 'lib/rbac', 'lib/crypto', 'lib/keys', 'lib/improve', 'lib/guard', 'lib/ai/runner', 'lib/ai/provider', 'lib/entries', 'lib/content-guard', 'lib/jobs', 'lib/settings', 'lib/session', 'lib/leads', 'lib/audit', 'lib/http', 'app/admin/actions', 'app/admin/export', 'app/api/', 'db/', 'config/business', 'scripts/', 'package.json', 'package-lock.json', 'next.config', 'proxy.ts', 'docker-compose', '.githooks', '.gitleaks', '.gitignore', 'vitest.config', 'tests/'];

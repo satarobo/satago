@@ -132,9 +132,21 @@ export async function updateLead(actor: Actor, id: string, change: { status?: st
   await audit(actor, 'lead.update', id, { status: change.status, assigned: change.assigneeId !== undefined });
 }
 
-export async function privacyAction(actor: Actor, id: string, type: 'access' | 'correct' | 'delete' | 'withdraw_marketing') {
+export type Correction = { name?: string; organization?: string; email?: string; phone?: string };
+export async function privacyAction(actor: Actor, id: string, type: 'access' | 'correct' | 'delete' | 'withdraw_marketing', change: Correction = {}) {
   requirePermission(actor, 'privacy.manage');
   const lead = await getLead(actor, id);
+  if (type === 'correct') {
+    const set: Partial<typeof leads.$inferInsert> = {};
+    if (change.name?.trim()) set.name = change.name.trim().slice(0, 120);
+    if (change.organization?.trim()) set.organization = change.organization.trim().slice(0, 160);
+    const email = change.email?.trim(), phone = change.phone?.replace(/[ .]/g, '');
+    if (email) { if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw invalid('Email không hợp lệ.'); set.emailEnc = encrypt(email); }
+    if (phone) { if (!/^\+?\d{8,15}$/.test(phone)) throw invalid('Số điện thoại không hợp lệ.'); set.phoneEnc = encrypt(phone); }
+    if (!Object.keys(set).length) throw invalid('Nhập ít nhất một thông tin cần sửa.');
+    if (email || phone) set.contactHash = hmac((email || lead.email || phone || lead.phone!).toLowerCase());
+    await db.update(leads).set(set).where(eq(leads.id, id));
+  }
   await db.insert(privacyRequests).values({ leadId: id, type, status: 'done', closedAt: new Date() });
   if (type === 'withdraw_marketing') await db.insert(consentEvents).values({ leadId: id, kind: 'marketing', granted: false, policyVersion: lead.consents[0]?.policyVersion ?? LEAD_LIMITS.policyVersion });
   if (type === 'delete') {
@@ -142,6 +154,9 @@ export async function privacyAction(actor: Actor, id: string, type: 'access' | '
     await db.delete(leadActivities).where(eq(leadActivities.leadId, id));
   }
   await audit(actor, `privacy.${type}`, id);
+  if (type !== 'access') return null;
+  const { ref, role, name, organization, email, phone, need, status, createdAt, consents } = lead;
+  return { ref, role, name, organization, email, phone, need, status, createdAt, consents: consents.map((c) => ({ kind: c.kind, granted: c.granted, policyVersion: c.policyVersion, at: c.createdAt })) };
 }
 
 export async function exportLeads(actor: Actor) {

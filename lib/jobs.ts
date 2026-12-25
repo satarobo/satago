@@ -1,14 +1,15 @@
 import { eq, sql } from 'drizzle-orm';
+import { EXPERIMENT } from '@/config/business';
 import { db } from '@/db/client';
-import { agentConfigs, jobs } from '@/db/schema';
+import { agentConfigs, experiments, jobs } from '@/db/schema';
 import { enqueueAgent, isBlocked, isPermanent, runAgentJob } from './ai/runner';
 import { audit } from './audit';
 import { publishDue } from './entries';
 import { conflict, notFound } from './errors';
-import { analyze } from './feedback/loop';
+import { analyze, measureExperiment } from './feedback/loop';
 import { testCodeProposal } from './improve';
 import { requirePermission, type Actor } from './rbac';
-import { getSetting } from './settings';
+import { getSetting, setSetting } from './settings';
 
 /** Nhận một việc trong hàng đợi (FOR UPDATE SKIP LOCKED nên nhiều tiến trình không trùng nhau). */
 export async function claimJob(now?: Date) {
@@ -70,8 +71,29 @@ export async function schedule(now = new Date()) {
   return n;
 }
 
+const SYSTEM: Actor = { id: null, name: 'Tiến trình đo', role: 'owner' };
+
+/**
+ * Phần tự chạy của vòng phản hồi: mỗi ngày phân tích số liệu thật; mỗi giờ đo các thử nghiệm
+ * người đã duyệt áp dụng và đủ số ngày (giữ hoặc khôi phục). Không tự áp dụng đề xuất mới.
+ */
+export async function runFeedback(now = new Date()) {
+  const due = async (key: string, ms: number) => {
+    if (now.getTime() - (await getSetting<number>(key, 0)) < ms) return false;
+    await setSetting(key, now.getTime());
+    return true;
+  };
+  if (await due('last_analyze', 86400_000)) await analyze('real', now);
+  if (!(await due('last_measure', 3600_000))) return;
+  for (const e of await db.select().from(experiments).where(eq(experiments.status, 'running'))) {
+    if (now.getTime() - new Date(e.startedOn!).getTime() < EXPERIMENT.minDays * 86400_000) continue;
+    try { await measureExperiment(SYSTEM, e.id, now); } catch (err) { console.error('Không đo được thử nghiệm', e.id, (err as Error).message); }
+  }
+}
+
 export async function tick(now = new Date()) {
   await publishDue(now);
   await schedule(now);
+  await runFeedback(now);
   for (let i = 0; i < 5 && (await processOne()); i++);
 }

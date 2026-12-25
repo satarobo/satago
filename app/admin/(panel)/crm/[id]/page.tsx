@@ -44,8 +44,13 @@ export default async function Lead({ params }: { params: Promise<{ id: string }>
               <select name="assigneeId" aria-label="Tư vấn viên" className="input" defaultValue={lead.assigneeId ?? ''}><option value="">Chưa phân công</option>{staff.map((u) => <option key={u.id} value={u.id}>{u.name}</option>)}</select><button className="btn-sm min-h-11">Giao</button></ActionForm>
           </Panel>}
           {can(actor, 'privacy.manage') && <Panel title="Yêu cầu quyền riêng tư">
+            <a className="btn-sm mb-3 min-h-11" href={`/admin/export/lead?id=${lead.id}`}>Xuất dữ liệu của khách (JSON)</a>
+            <ActionForm action={privacyFormAction} className="mb-4 grid gap-2"><input type="hidden" name="id" value={lead.id} /><input type="hidden" name="type" value="correct" />
+              <input name="name" aria-label="Họ tên mới" placeholder="Họ tên mới" className="input" /><input name="organization" aria-label="Tổ chức mới" placeholder="Tổ chức mới" className="input" />
+              <input name="email" aria-label="Email mới" placeholder="Email mới" className="input" /><input name="phone" aria-label="Số điện thoại mới" placeholder="Số điện thoại mới" className="input" />
+              <button className="btn-sm min-h-11">Chỉnh sửa theo yêu cầu</button></ActionForm>
             <ActionForm action={privacyFormAction} className="grid gap-2"><input type="hidden" name="id" value={lead.id} />
-              <select name="type" aria-label="Loại yêu cầu" className="input"><option value="access">Cung cấp dữ liệu</option><option value="correct">Chỉnh sửa</option><option value="withdraw_marketing">Rút đồng ý tiếp thị</option><option value="delete">Xoá dữ liệu cá nhân</option></select>
+              <select name="type" aria-label="Loại yêu cầu" className="input"><option value="withdraw_marketing">Rút đồng ý tiếp thị</option><option value="delete">Xoá dữ liệu cá nhân</option></select>
               <label className="flex gap-2 text-sm"><input type="checkbox" name="confirm" /> Tôi xác nhận xoá (không hoàn tác được)</label>
               <button className="btn-sm min-h-11">Thực hiện</button></ActionForm>
           </Panel>}

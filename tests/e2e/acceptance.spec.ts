@@ -23,7 +23,10 @@ test('trang chủ → danh mục: giữ đúng bộ lọc; quay lại, xoá lọ
 test('nhà trường và phụ huynh khác nhau; dữ liệu ngoài danh sách và thiếu đồng ý bị từ chối', async ({ page }) => {
   await page.goto('/nha-truong');
   const school = await page.locator('h1').innerText();
+  await expect(page.getByRole('link', { name: /Bảo tàng và di sản/ })).toBeVisible();
+  await expect(page.getByRole('link', { name: /Nông trại xanh/ })).toHaveCount(0);
   await page.goto('/phu-huynh');
+  await expect(page.getByRole('link', { name: /Nông trại xanh/ })).toBeVisible();
   expect(await page.locator('h1').innerText()).not.toBe(school);
   const post = (data: object, key: string) => page.request.post('/api/v1/leads', { data, headers: { 'idempotency-key': key } });
   const base = { role: 'parent', name: 'Người Thử', email: 'a@example.test', need: 'Cần tư vấn', consent: true, policyVersion: 'ban-nhap' };
@@ -55,4 +58,17 @@ test('bản nháp bài viết trả 404 và API công khai không lộ', async (
   await expect(page).toHaveURL(/\/admin\/content\/[0-9a-f-]{36}$/);
   expect((await page.request.get('/kien-thuc/bai-nhap-bi-mat')).status()).toBe(404);
   expect(await (await page.request.get('/api/v1/articles?limit=50')).text()).not.toContain('bi-mat');
+});
+
+test('quyền riêng tư trên màn hình: chỉ phụ trách dữ liệu xuất và sửa được', async ({ page }) => {
+  await loginAs(page, 'data-steward');
+  await page.goto('/admin/crm');
+  await page.locator('tbody a').first().click();
+  const href = (await page.getByRole('link', { name: /Xuất dữ liệu/ }).getAttribute('href'))!;
+  expect((await page.request.get(href)).status()).toBe(200);
+  await page.getByLabel('Họ tên mới').fill('Tên Đã Sửa');
+  await page.getByRole('button', { name: 'Chỉnh sửa theo yêu cầu' }).click();
+  await expect(page.locator('h1')).toContainText('Tên Đã Sửa');
+  await loginAs(page, 'crm-manager');
+  expect((await page.request.get(href)).status()).toBe(403);
 });

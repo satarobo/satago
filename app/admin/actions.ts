@@ -116,10 +116,10 @@ export async function leadAction(_: State, f: FormData) {
 }
 export async function privacyFormAction(_: State, f: FormData) {
   return act(async (a) => {
-    const type = s(f, 'type') as 'access' | 'correct' | 'delete' | 'withdraw_marketing';
-    if (!['access', 'correct', 'delete', 'withdraw_marketing'].includes(type)) throw invalid('Loại yêu cầu không hợp lệ.');
+    const type = s(f, 'type') as 'correct' | 'delete' | 'withdraw_marketing';
+    if (!['correct', 'delete', 'withdraw_marketing'].includes(type)) throw invalid('Loại yêu cầu không hợp lệ.');
     if (type === 'delete' && f.get('confirm') !== 'on') throw invalid('Hãy tick xác nhận trước khi xoá dữ liệu cá nhân (không hoàn tác được).');
-    await privacyAction(a, s(f, 'id'), type);
+    await privacyAction(a, s(f, 'id'), type, { name: s(f, 'name'), organization: s(f, 'organization'), email: s(f, 'email'), phone: s(f, 'phone') });
     return 'Đã xử lý yêu cầu.';
   });
 }

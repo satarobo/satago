@@ -11,8 +11,8 @@ import { login, actorFromToken } from '@/lib/auth';
 import { addRedirect, createEntry, getPublished, publishDue, saveRevision, transition } from '@/lib/entries';
 import { decideProposal, proposeManual } from '@/lib/improve';
 import { testCodeProposal } from '@/lib/improve';
-import { processOne, retryJob } from '@/lib/jobs';
-import { createLead, getLead, listLeads, updateLead } from '@/lib/leads';
+import { processOne, retryJob, runFeedback } from '@/lib/jobs';
+import { createLead, getLead, listLeads, privacyAction, updateLead } from '@/lib/leads';
 import { kpis, addDays } from '@/lib/metrics';
 import { searchKnowledge } from '@/lib/rag';
 import type { Actor } from '@/lib/rbac';
@@ -169,6 +169,7 @@ describe('Tự nâng cấp bằng bản vá mã', () => {
   beforeAll(() => {
     clone = mkdtempSync(join(tmpdir(), 'satago-va-'));
     execFileSync('git', ['clone', '-q', process.cwd(), clone]);
+    git('config', 'core.hooksPath', '.githooks'); // giống kho thật: commit trong luồng này phải qua gitleaks
     symlinkSync(join(process.cwd(), 'node_modules'), join(clone, 'node_modules'));
     mkdirSync(join(clone, '.data'), { recursive: true });
   });
@@ -236,5 +237,51 @@ describe('Điểm đến thật chưa xác minh', () => {
     await transition(who.owner, e.id, e.latestRevisionId!, 'advance');
     await transition(who.owner, e.id, e.latestRevisionId!, 'publish');
     expect(await getPublished('destination', 'diem-chua-xac-minh')).toBeNull();
+  });
+});
+
+describe('Quyền riêng tư: bốn loại yêu cầu', () => {
+  it('cung cấp, sửa, rút đồng ý, xoá đều làm thật', async () => {
+    const steward = who['data-steward'];
+    const { lead_ref } = await createLead({ ...lead, email: 'rieng@example.test', need: 'Yêu cầu riêng tư' }, 'khoa-rieng-tu-01');
+    const id = (await listLeads(steward)).find((l) => l.ref === lead_ref)!.id;
+    await expect(privacyAction(who.sales, id, 'access')).rejects.toMatchObject({ status: 403 });
+    expect(await privacyAction(steward, id, 'access')).toMatchObject({ email: 'rieng@example.test' });
+    await expect(privacyAction(steward, id, 'correct', {})).rejects.toMatchObject({ status: 422 });
+    await privacyAction(steward, id, 'correct', { email: 'moi@example.test' });
+    expect((await getLead(steward, id)).email).toBe('moi@example.test');
+    await privacyAction(steward, id, 'withdraw_marketing');
+    expect((await getLead(steward, id)).consents.some((c) => c.kind === 'marketing' && !c.granted)).toBe(true);
+    await updateLead(who['crm-manager'], id, { status: 'CLOSED_LOST', reason: 'Lý do có thông tin cá nhân' });
+    await privacyAction(steward, id, 'delete');
+    expect(await getLead(steward, id)).toMatchObject({ email: null, phone: null, lostReason: null, need: '[đã xoá]', activities: [] });
+  });
+});
+
+describe('Vòng phản hồi tự chạy', () => {
+  it('tiến trình nền tự đo thử nghiệm đã duyệt, chỉ khi đủ số ngày', async () => {
+    const [done] = await db.select().from(experiments).where(eq(experiments.status, 'kept'));
+    await db.update(experiments).set({ status: 'running', startedOn: addDays(new Date(), -2).toISOString().slice(0, 10) }).where(eq(experiments.id, done.id));
+    const status = async () => (await db.select().from(experiments).where(eq(experiments.id, done.id)))[0].status;
+    await setSetting('last_measure', 0);
+    await runFeedback();
+    expect(await status()).toBe('running');
+    await db.update(experiments).set({ startedOn: done.startedOn }).where(eq(experiments.id, done.id));
+    await setSetting('last_measure', 0);
+    await runFeedback();
+    expect(await status()).not.toBe('running');
+  });
+});
+
+describe('Hàng đợi', () => {
+  it('lỗi 3 lần thì tạm giữ', async () => {
+    await db.update(jobs).set({ status: 'cancelled' }).where(eq(jobs.status, 'queued'));
+    const [job] = await db.insert(jobs).values({ type: 'loai-khong-co', maxAttempts: 3 }).returning();
+    const results = [];
+    for (let i = 0; i < 3; i++) { await db.update(jobs).set({ runAfter: sql`now()` }).where(eq(jobs.id, job.id)); results.push(await processOne()); }
+    expect(results).toEqual(['retry', 'retry', 'hold']);
+  });
+  it('mã chương trình không được trùng', async () => {
+    await expect(createEntry(who.owner, 'program', 'ma-trung', { title: 'x', code: 'sch-01' })).rejects.toMatchObject({ status: 409 });
   });
 });

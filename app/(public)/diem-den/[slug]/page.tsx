@@ -32,7 +32,8 @@ export default async function Page({ params }: Props) {
         <Markdown source={d.body} />
         {d.highlights?.length > 0 && <><h2 className="h3 mt-6">Điểm nổi bật</h2><ul className="list-disc pl-6">{d.highlights.map((h: string) => <li key={h}>{h}</li>)}</ul></>}
         {d.safety && <><h2 className="h3 mt-6">Lưu ý an toàn</h2><Markdown source={d.safety} /></>}
-        <p className="mt-4 text-sm text-muted">{d.verified ? `Đã xác minh: ${d.verifiedSource}` : 'Chưa xác minh.'}</p>
+        <h2 className="h3 mt-6">Tiếp cận</h2><Markdown source={d.access || 'Chưa công bố.'} />
+        <p className="mt-4 text-sm text-muted">{d.verified ? `Đã xác minh: ${d.verifiedSource}` : 'Chưa xác minh.'} · Rà soát gần nhất: {d.reviewedAt || 'chưa có'}</p>
         <Link href={`/tu-van?destination=${slug}`} className="btn-primary mt-4" data-cta="destination_contact">Hỏi về điểm đến này</Link>
       </div>
       {programs.length > 0 && <Section title="Chương trình liên quan" soft><div className="grid-cards">{programs.map((p) => <EntryCard key={p.id} item={p} />)}</div></Section>}
