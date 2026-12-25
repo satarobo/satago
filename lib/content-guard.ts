@@ -20,5 +20,6 @@ export function guardContent(kind: string, data: Record<string, any>): Issue[] {
   if (data.priceAmount && !data.priceApproved) add('unapproved_price', 'Giá chưa được Tài chính duyệt.');
   if (data.ctaHref && !/^\/(?!\/)/.test(data.ctaHref)) add('bad_cta', 'Đường dẫn nút phải là đường dẫn nội bộ bắt đầu bằng “/”.');
   if (kind === 'destination' && data.verified && !data.verifiedSource) add('unverified', 'Đánh dấu đã xác minh nhưng thiếu nguồn xác minh.');
+  if (kind === 'destination' && !data.verified) add('unverified_hidden', 'Chưa xác minh thực địa: điểm đến thật sẽ không hiển thị công khai.', false);
   return issues;
 }

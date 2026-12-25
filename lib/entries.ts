@@ -13,19 +13,22 @@ const perm = (kind: string, what: 'read' | 'edit') => `${kindSpec(kind).area}.${
 
 export type Published = { id: string; kind: Kind; slug: string; origin: string; publishedAt: Date | null; updatedAt: Date; data: Record<string, any> };
 
+/** Dữ liệu mẫu theo công tắc; điểm đến thật chưa xác minh thực địa thì không công khai ở bất kỳ đâu. */
+const visible = (r: Published) => (r.origin === 'real' ? r.kind !== 'destination' || !!r.data.verified : showSample());
+
 /** Chỉ trả về phiên bản đã xuất bản. Dữ liệu mẫu chỉ hiện khi bật SHOW_SAMPLE_DATA. */
 export async function listPublished(kinds: Kind[]): Promise<Published[]> {
   const rows = await db.select({ id: entries.id, kind: entries.kind, slug: entries.slug, origin: entries.origin, publishedAt: entries.publishedAt, updatedAt: entries.updatedAt, data: revisions.data })
     .from(entries).innerJoin(revisions, eq(revisions.id, entries.publishedRevisionId))
     .where(and(eq(entries.archived, false), sql`${entries.kind} in (${sql.join(kinds.map((k) => sql`${k}`), sql`, `)})`))
     .orderBy(desc(entries.publishedAt), entries.slug);
-  return (rows as Published[]).filter((r) => r.origin === 'real' || showSample());
+  return (rows as Published[]).filter(visible);
 }
 export async function getPublished(namespace: string, slug: string): Promise<Published | null> {
   const [row] = await db.select({ id: entries.id, kind: entries.kind, slug: entries.slug, origin: entries.origin, publishedAt: entries.publishedAt, updatedAt: entries.updatedAt, data: revisions.data })
     .from(entries).innerJoin(revisions, eq(revisions.id, entries.publishedRevisionId))
     .where(and(eq(entries.namespace, namespace), eq(entries.slug, slug), eq(entries.archived, false)));
-  if (!row || (row.origin !== 'real' && !showSample())) return null;
+  if (!row || !visible(row as Published)) return null;
   return row as Published;
 }
 export async function searchPublished(query: string, kinds: Kind[]) {

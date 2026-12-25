@@ -1,12 +1,16 @@
 import { execFileSync } from 'node:child_process';
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeDb, db } from '@/db/client';
-import { agentConfigs, agentRuns, entries, experiments, jobs, revisions, users } from '@/db/schema';
+import { agentConfigs, agentRuns, entries, experiments, jobs, proposals, revisions, users } from '@/db/schema';
 import { enqueueAgent, reviewRun } from '@/lib/ai/runner';
 import { login, actorFromToken } from '@/lib/auth';
 import { addRedirect, createEntry, getPublished, publishDue, saveRevision, transition } from '@/lib/entries';
 import { decideProposal, proposeManual } from '@/lib/improve';
+import { testCodeProposal } from '@/lib/improve';
 import { processOne, retryJob } from '@/lib/jobs';
 import { createLead, getLead, listLeads, updateLead } from '@/lib/leads';
 import { kpis, addDays } from '@/lib/metrics';
@@ -155,5 +159,63 @@ describe('Đăng nhập và đề xuất nâng cấp', () => {
     expect((await db.select().from(agentConfigs).where(eq(agentConfigs.code, 'A05')))[0].activePromptId).not.toBe(before);
     await decideProposal(who.owner, p.id, 'rollback');
     expect((await db.select().from(agentConfigs).where(eq(agentConfigs.code, 'A05')))[0].activePromptId).toBe(before);
+  });
+});
+
+/** Chạy trên bản sao Git tạm, không đụng kho mã thật. */
+describe('Tự nâng cấp bằng bản vá mã', () => {
+  let clone = '';
+  const git = (...args: string[]) => execFileSync('git', args, { cwd: clone, encoding: 'utf8' });
+  beforeAll(() => {
+    clone = mkdtempSync(join(tmpdir(), 'satago-va-'));
+    execFileSync('git', ['clone', '-q', process.cwd(), clone]);
+    symlinkSync(join(process.cwd(), 'node_modules'), join(clone, 'node_modules'));
+    mkdirSync(join(clone, '.data'), { recursive: true });
+  });
+  afterAll(() => rmSync(clone, { recursive: true, force: true }));
+  /** Tạo diff bằng cách sửa tạm một tệp rồi trả lại nguyên trạng. */
+  const diffOf = (file: string, change: (s: string) => string) => {
+    const before = readFileSync(join(clone, file), 'utf8');
+    writeFileSync(join(clone, file), change(before));
+    const diff = git('diff', '--', file);
+    writeFileSync(join(clone, file), before);
+    return diff;
+  };
+  const propose = async (diff: string) => {
+    const p = await proposeManual(who.owner, { kind: 'code', title: 'Bản vá thử', rationale: 'Kiểm thử', diff });
+    await decideProposal(who.owner, p.id, 'test', clone);
+    return { id: p.id, ...(await testCodeProposal(p.id, clone)) };
+  };
+
+  it('bản vá đụng tệp bảo vệ bị từ chối ngay', async () => {
+    const diff = diffOf('lib/rbac.ts', (s) => s + '\n// thu\n');
+    await expect(proposeManual(who.owner, { kind: 'code', title: 'x', rationale: 'y', diff })).rejects.toMatchObject({ status: 422 });
+  });
+  it('bản vá làm hỏng kiểm thử thì thất bại, mã chính không đổi', async () => {
+    const head = git('rev-parse', 'HEAD');
+    const r = await propose(diffOf('lib/text.ts', (s) => s.replace("'-').replace(/^-+", "'_').replace(/^-+")));
+    expect(r.status).toBe('failed');
+    expect(r.report.after.ok).toBe(false);
+    expect(git('rev-parse', 'HEAD')).toBe(head);
+  }, 180_000);
+  it('bản vá tốt: kiểm thử → chờ duyệt → gộp → hoàn tác', async () => {
+    const r = await propose(diffOf('lib/text.ts', (s) => s + '// ghi chú thử nghiệm\n'));
+    expect(r.status).toBe('awaiting_approval');
+    expect(readFileSync(join(clone, 'lib/text.ts'), 'utf8')).not.toContain('ghi chú thử nghiệm');
+    await decideProposal(who.owner, r.id, 'approve', clone);
+    expect(readFileSync(join(clone, 'lib/text.ts'), 'utf8')).toContain('ghi chú thử nghiệm');
+    await decideProposal(who.owner, r.id, 'rollback', clone);
+    expect(readFileSync(join(clone, 'lib/text.ts'), 'utf8')).not.toContain('ghi chú thử nghiệm');
+    expect((await db.select().from(proposals).where(eq(proposals.id, r.id)))[0].status).toBe('rolled_back');
+  }, 180_000);
+});
+
+describe('Điểm đến thật chưa xác minh', () => {
+  it('đã xuất bản vẫn không công khai', async () => {
+    const e = await createEntry(who.owner, 'destination', 'diem-chua-xac-minh', { title: 'Điểm thử', summary: 'Tóm tắt', region: 'da-nang', body: 'Nội dung' });
+    await transition(who.owner, e.id, e.latestRevisionId!, 'advance');
+    await transition(who.owner, e.id, e.latestRevisionId!, 'advance');
+    await transition(who.owner, e.id, e.latestRevisionId!, 'publish');
+    expect(await getPublished('destination', 'diem-chua-xac-minh')).toBeNull();
   });
 });
