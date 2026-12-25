@@ -16,3 +16,5 @@ Trường của `leads`: xem `leadInput` trong `lib/leads.ts`.
 ## Quản trị
 Không có REST riêng: thao tác ghi đi qua server action (`app/admin/actions.ts`), cần cookie phiên `sg_session` (httpOnly, SameSite=Lax, 12 giờ); quyền kiểm ở `lib/`.
 Xuất tệp: `GET /admin/export/leads` (quyền crm.export), `GET /admin/export/keywords` (seo.read). 401 chưa đăng nhập, 403 thiếu quyền.
+
+`GET /admin/export/lead?id=<mã bản ghi>` (quyền privacy.manage): JSON dữ liệu của một khách theo yêu cầu cung cấp dữ liệu, có ghi nhật ký; không gồm ghi chú nội bộ.

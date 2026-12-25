@@ -51,6 +51,7 @@ export async function createEntry(actor: Actor, kind: Kind, slugInput: string, d
   const slug = slugify(slugInput || data.title || '');
   if (!slug) throw invalid('Cần tiêu đề hoặc đường dẫn.', { slug: 'Bắt buộc' });
   await assertUniqueCode(kind, data, null);
+  if (kind === 'landing' && !['nha-truong', 'phu-huynh'].includes(slug)) throw invalid('Trang đích chỉ có hai đường dẫn: nha-truong và phu-huynh.', { slug: 'Không có trang' });
   try {
     return await db.transaction(async (tx) => {
       const [entry] = await tx.insert(entries).values({ kind, namespace: kindSpec(kind).namespace, slug, origin }).returning();

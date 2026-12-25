@@ -3,3 +3,4 @@
 - Website công khai, khu quản trị, CMS duyệt theo phiên bản, CRM.
 - 10 agent (chế độ Không / Kiểm thử / Thật), hàng đợi, vòng phản hồi, tự nâng cấp có duyệt.
 - Kiểm thử đơn vị, tích hợp, trình duyệt; sao lưu và khôi phục thử.
+- Rà cuối: cung cấp/sửa dữ liệu khách làm thật; tiến trình nền tự phân tích và tự đo (giữ hoặc khôi phục); trang Nhà trường/Phụ huynh sửa qua CMS; chặn trùng mã chương trình; điểm đến có thông tin tiếp cận và ngày rà soát.

@@ -72,3 +72,13 @@ test('quyền riêng tư trên màn hình: chỉ phụ trách dữ liệu xuất
   await loginAs(page, 'crm-manager');
   expect((await page.request.get(href)).status()).toBe(403);
 });
+
+test('trang đích sửa trong CMS và xem trước được', async ({ page }) => {
+  await loginAs(page, 'owner');
+  await page.goto('/admin/content');
+  await page.getByRole('link', { name: 'Trang đích', exact: true }).click();
+  await page.getByRole('link', { name: /Cùng con khám phá thế giới thực/ }).click();
+  await expect(page.getByLabel(/Điều SataGo tập trung/)).toHaveValue(/Con học được gì/);
+  await page.getByRole('link', { name: /Xem trước/ }).first().click();
+  await expect(page.getByText('nong-trai-xanh')).toBeVisible();
+});

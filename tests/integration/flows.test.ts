@@ -5,7 +5,7 @@ import { join } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { closeDb, db } from '@/db/client';
-import { agentConfigs, agentRuns, entries, experiments, jobs, proposals, revisions, users } from '@/db/schema';
+import { agentConfigs, agentRuns, entries, experiments, jobs, lessons, proposals, revisions, users } from '@/db/schema';
 import { enqueueAgent, reviewRun } from '@/lib/ai/runner';
 import { login, actorFromToken } from '@/lib/auth';
 import { addRedirect, createEntry, getPublished, publishDue, saveRevision, transition } from '@/lib/entries';
@@ -246,7 +246,9 @@ describe('Quyền riêng tư: bốn loại yêu cầu', () => {
     const { lead_ref } = await createLead({ ...lead, email: 'rieng@example.test', need: 'Yêu cầu riêng tư' }, 'khoa-rieng-tu-01');
     const id = (await listLeads(steward)).find((l) => l.ref === lead_ref)!.id;
     await expect(privacyAction(who.sales, id, 'access')).rejects.toMatchObject({ status: 403 });
-    expect(await privacyAction(steward, id, 'access')).toMatchObject({ email: 'rieng@example.test' });
+    const copy = await privacyAction(steward, id, 'access');
+    expect(copy).toMatchObject({ email: 'rieng@example.test' });
+    expect(Object.keys(copy!)).toEqual(expect.arrayContaining(['region', 'gradeBand', 'groupSize', 'firstTouch', 'consents']));
     await expect(privacyAction(steward, id, 'correct', {})).rejects.toMatchObject({ status: 422 });
     await privacyAction(steward, id, 'correct', { email: 'moi@example.test' });
     expect((await getLead(steward, id)).email).toBe('moi@example.test');
@@ -270,6 +272,25 @@ describe('Vòng phản hồi tự chạy', () => {
     await setSetting('last_measure', 0);
     await runFeedback();
     expect(await status()).not.toBe('running');
+  });
+});
+
+describe('Vòng phản hồi tự khôi phục', () => {
+  it('tiến trình nền khôi phục bản cũ khi thử nghiệm thua', async () => {
+    const [lost] = await db.select().from(experiments).where(eq(experiments.status, 'rolled_back'));
+    await db.update(entries).set({ publishedRevisionId: lost.newRevisionId }).where(eq(entries.id, lost.entryId!));
+    await db.update(experiments).set({ status: 'running' }).where(eq(experiments.id, lost.id));
+    const count = async () => (await db.select().from(lessons).where(eq(lessons.experimentId, lost.id))).length;
+    const before = await count();
+    await setSetting('last_measure', 0);
+    await runFeedback();
+    expect((await db.select().from(experiments).where(eq(experiments.id, lost.id)))[0].status).toBe('rolled_back');
+    const [entry] = await db.select().from(entries).where(eq(entries.id, lost.entryId!));
+    const [now] = await db.select().from(revisions).where(eq(revisions.id, entry.publishedRevisionId!));
+    const [base] = await db.select().from(revisions).where(eq(revisions.id, lost.baseRevisionId!));
+    expect(now.id).not.toBe(lost.newRevisionId);
+    expect(now.data).toEqual(base.data);
+    expect(await count()).toBe(before + 1);
   });
 });
 

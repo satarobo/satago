@@ -155,8 +155,9 @@ export async function privacyAction(actor: Actor, id: string, type: 'access' | '
   }
   await audit(actor, `privacy.${type}`, id);
   if (type !== 'access') return null;
-  const { ref, role, name, organization, email, phone, need, status, createdAt, consents } = lead;
-  return { ref, role, name, organization, email, phone, need, status, createdAt, consents: consents.map((c) => ({ kind: c.kind, granted: c.granted, policyVersion: c.policyVersion, at: c.createdAt })) };
+  // Ghi chú và lịch sử xử lý nội bộ (activities) không nằm trong bản xuất.
+  const { ref, role, name, organization, email, phone, preferredChannel, region, gradeBand, groupSize, desiredTime, need, programSlug, destinationSlug, firstTouch, lastTouch, status, createdAt, consents } = lead;
+  return { ref, role, name, organization, email, phone, preferredChannel, region, gradeBand, groupSize, desiredTime, need, programSlug, destinationSlug, firstTouch, lastTouch, status, createdAt, consents: consents.map((c) => ({ kind: c.kind, granted: c.granted, policyVersion: c.policyVersion, at: c.createdAt })) };
 }
 
 export async function exportLeads(actor: Actor) {
