@@ -6,7 +6,7 @@ import { redirect } from 'next/navigation';
 import { ROLES, SESSION_HOURS } from '@/config/business';
 import { kindSpec, type Kind } from '@/config/fields';
 import { db } from '@/db/client';
-import { agentConfigs, sessions, users } from '@/db/schema';
+import { agentConfigs, entries, sessions, users } from '@/db/schema';
 import { enqueueAgent, reviewRun } from '@/lib/ai/runner';
 import { saveAsset } from '@/lib/assets';
 import { audit } from '@/lib/audit';
@@ -93,7 +93,9 @@ export async function createEntryAction(_: State, f: FormData): Promise<State> {
 }
 export async function saveEntryAction(_: State, f: FormData) {
   return act(async (a) => {
-    const rev = await saveRevision(a, s(f, 'id'), Number(s(f, 'version')), readData(s(f, 'kind'), f));
+    const [entry] = await db.select({ kind: entries.kind }).from(entries).where(eq(entries.id, s(f, 'id')));
+    if (!entry) throw invalid('Không tìm thấy nội dung.');
+    const rev = await saveRevision(a, s(f, 'id'), Number(s(f, 'version')), readData(entry.kind, f));
     return `Đã lưu phiên bản ${rev.version} (nháp).`;
   });
 }

@@ -45,7 +45,7 @@ export default async function Page({ params }: Props) {
   const all = await listPublished(['article']);
   const related = [...all.filter((a) => d.related?.includes(a.slug)), ...all.filter((a) => a.id !== item.id && !d.related?.includes(a.slug) && (a.data.topic === d.topic || a.data.category === d.category))].slice(0, 4);
   const toc = headings(d.body);
-  const cta = { label: d.ctaLabel || 'Trao đổi với SataGo', href: /^\/(?!\/)/.test(d.ctaHref ?? '') ? d.ctaHref : '/tu-van' };
+  const cta = { label: d.ctaLabel || 'Trao đổi với SataGo', href: /^\/(?!\/)[^\\]*$/.test(d.ctaHref ?? '') ? d.ctaHref : '/tu-van' };
   return (
     <>
       <div className="wrap">

@@ -1,5 +1,5 @@
 import { execFileSync } from 'node:child_process';
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { eq, sql } from 'drizzle-orm';
@@ -191,6 +191,25 @@ describe('Tự nâng cấp bằng bản vá mã', () => {
     const diff = diffOf('lib/rbac.ts', (s) => s + '\n// thu\n');
     await expect(proposeManual(who.owner, { kind: 'code', title: 'x', rationale: 'y', diff })).rejects.toMatchObject({ status: 422 });
   });
+  it('không lách được danh sách bảo vệ bằng tiêu đề giả, ngoặc vuông hay chữ hoa', async () => {
+    const add = (f: string) => `diff --git a/${f} b/${f}\nnew file mode 100644\n--- /dev/null\n+++ b/${f}\n@@ -0,0 +1 @@\n+// x\n`;
+    const bad = [add('lib/lib/auth.ts') + add('lib/[a]uth.ts') + '--- lib/lib/auth.ts\n+++ lib/lib/auth.ts\n@@ -1 +1 @@\n-a\n+b\n', add('lib/Auth.ts'), add('lib/./auth.ts'), add('app/admin/actions.ts')];
+    for (const diff of bad) await expect(proposeManual(who.owner, { kind: 'code', title: 'x', rationale: 'y', diff })).rejects.toMatchObject({ status: 422 });
+  });
+  it('mã của bản vá chạy trong hộp cát: không ghi được ra ngoài, không đọc được .data', async () => {
+    const marker = join(clone, '.data', 'thoat.txt'), secret = join(clone, '.data', 'bi-mat.txt');
+    writeFileSync(secret, 'x');
+    const r = await propose(diffOf('lib/text.ts', (s) => `import * as fs from 'node:fs';
+try { fs.writeFileSync(${JSON.stringify(marker)}, 'x'); } catch {}
+let leaked = false; try { fs.readFileSync(${JSON.stringify(secret)}); leaked = true; } catch {}
+if (leaked) throw new Error('doc-duoc-bi-mat');
+` + s));
+    expect(r.report.before.ok, r.report.before.tail).toBe(true);
+    expect(r.report.after.tail).not.toContain('doc-duoc-bi-mat');
+    expect(r.status).toBe('awaiting_approval');
+    expect(existsSync(marker)).toBe(false);
+    await decideProposal(who.owner, r.id, 'reject', clone);
+  }, 180_000);
   it('bản vá làm hỏng kiểm thử thì thất bại, mã chính không đổi', async () => {
     const head = git('rev-parse', 'HEAD');
     const r = await propose(diffOf('lib/text.ts', (s) => s.replace("'-').replace(/^-+", "'_').replace(/^-+")));

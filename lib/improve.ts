@@ -1,6 +1,7 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { execFile } from 'node:child_process';
-import { existsSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { homedir, tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { PROTECTED_PATHS } from '@/config/business';
@@ -86,58 +87,74 @@ export function validatePatch(diff: string): string[] {
   }
   for (const line of diff.match(/^(\+\+\+|---) .*$/gm) ?? []) {
     const p = line.slice(4).trim();
-    if (p !== '/dev/null' && !files.has(p.replace(/^[ab]\//, ''))) throw invalid('Tiêu đề tệp trong bản vá không khớp.');
+    if (p !== '/dev/null' && !(/^[ab]\//.test(p) && files.has(p.slice(2)))) throw invalid('Tiêu đề tệp trong bản vá không khớp.');
   }
-  for (const f of files) {
-    if (f.split('/').includes('..') || !ALLOWED_DIRS.some((d) => f.startsWith(d)) || PROTECTED_PATHS.some((p) => f.startsWith(p))) throw invalid(`Không được vá tệp được bảo vệ: ${f}`);
-  }
+  for (const f of files) checkPath(f);
   return [...files];
 }
+/** So không phân biệt hoa thường vì ổ đĩa macOS coi “Auth.ts” và “auth.ts” là một. */
+function checkPath(f: string) {
+  const low = f.toLowerCase();
+  if (f.split('/').some((x) => x === '..' || x === '.' || !x) || !ALLOWED_DIRS.some((d) => f.startsWith(d)) || PROTECTED_PATHS.some((p) => low.startsWith(p.toLowerCase()))) throw invalid(`Không được vá tệp được bảo vệ: ${f}`);
+}
 
-const git = (cwd: string, ...args: string[]) => run('git', args, { cwd, timeout: 60_000 });
-const tree = (id: string, root: string) => join(root, '.data', 'worktrees', id);
+const git = (cwd: string, ...args: string[]) => run('git', ['--literal-pathspecs', ...args], { cwd, timeout: 60_000 });
 
-async function runTests(cwd: string) {
+/**
+ * Chạy kiểm thử trong hộp cát macOS: không mạng (kể cả CSDL), không đọc thư mục người dùng và .data,
+ * chỉ ghi được vào thư mục tạm của bản vá. Không có hộp cát thì không chạy.
+ */
+async function runTests(dir: string, root: string) {
+  if (process.platform !== 'darwin') return { ok: false, tail: 'Chỉ chạy được bản vá trong hộp cát macOS.' };
+  const real = (p: string) => JSON.stringify(realpathSync(p));
+  const profile = [
+    '(version 1)', '(allow default)', '(deny network*)', '(deny file-write*)',
+    `(allow file-write* (subpath ${real(dir)}) (literal "/dev/null"))`,
+    `(deny file-read-data (subpath ${real(homedir())}) (subpath ${real(join(root, '.data'))}))`,
+    `(allow file-read-data (subpath ${real(join(root, 'node_modules'))}) (subpath ${real(dir)}))`,
+  ].join('');
+  mkdirSync(join(dir, '.tmp'), { recursive: true });
   try {
-    const { stdout } = await run(process.execPath, [join(cwd, 'node_modules', 'vitest', 'vitest.mjs'), 'run', 'tests/unit', '--reporter=dot'], { cwd, timeout: 180_000, env: { PATH: process.env.PATH ?? '', HOME: process.env.HOME ?? '', NO_COLOR: '1' } as any });
+    const { stdout } = await run('/usr/bin/sandbox-exec', ['-p', profile, process.execPath, join(dir, 'node_modules', 'vitest', 'vitest.mjs'), 'run', 'tests/unit', '--reporter=dot', '--configLoader=runner', '--no-cache', '--pool=threads'],
+      { cwd: dir, timeout: 180_000, env: { PATH: '/usr/bin:/bin', HOME: join(dir, '.tmp'), TMPDIR: join(dir, '.tmp'), NO_COLOR: '1' } as any });
     return { ok: true, tail: stdout.slice(-1500) };
   } catch (e: any) { return { ok: false, tail: `${e.stdout ?? ''}\n${e.stderr ?? e.message}`.slice(-2000) }; }
 }
-async function removeTree(root: string, id: string, deleteBranch: boolean) {
-  if (existsSync(tree(id, root))) {
-    rmSync(join(tree(id, root), 'node_modules'), { force: true });
-    await git(root, 'worktree', 'remove', '--force', tree(id, root));
-  }
-  if (deleteBranch) await git(root, 'branch', '-D', `improve/${id}`).catch(() => {});
+async function removeBranch(root: string, id: string) {
+  await git(root, 'worktree', 'prune').catch(() => {});
+  await git(root, 'branch', '-D', `improve/${id}`).catch(() => {});
 }
 
-/** Áp bản vá trên nhánh và thư mục riêng, chạy kiểm thử trước/sau. Không đụng mã đang chạy. */
+/** Áp bản vá trên nhánh và thư mục tạm, chạy kiểm thử trước/sau. Không đụng mã đang chạy. */
 export async function testCodeProposal(id: string, root = process.cwd()) {
   const [p] = await db.select().from(proposals).where(eq(proposals.id, id));
   if (!p || p.kind !== 'code' || p.status !== 'testing') throw conflict('Đề xuất không ở trạng thái chờ kiểm thử.');
-  const dir = tree(id, root);
+  const temp = mkdtempSync(join(tmpdir(), 'satago-va-')), dir = join(temp, 'tree');
   let status = 'failed', report: Record<string, any> = {};
   try {
-    const files = validatePatch(p.payload.diff);
-    await removeTree(root, id, true);
+    validatePatch(p.payload.diff);
+    await removeBranch(root, id);
     await git(root, 'worktree', 'add', dir, '-b', `improve/${id}`, 'HEAD');
     symlinkSync(join(root, 'node_modules'), join(dir, 'node_modules'));
-    const before = await runTests(dir);
-    const patch = join(root, '.data', `${id}.patch`);
+    const before = await runTests(dir, root);
+    // Áp và commit TRƯỚC khi chạy mã của bản vá; danh sách tệp lấy từ chính git.
+    const patch = join(temp, 'va.patch');
     writeFileSync(patch, p.payload.diff);
-    await git(dir, 'apply', '--whitespace=nowarn', patch);
-    rmSync(patch, { force: true });
-    const after = await runTests(dir);
-    report = { files, before, after };
-    if (after.ok) {
-      await git(dir, 'add', '--', ...files);
-      await git(dir, 'commit', '-m', `improve: ${p.title}`);
-      status = 'awaiting_approval';
-    }
+    await git(dir, 'apply', '--index', '--whitespace=nowarn', patch);
+    const files = (await git(dir, 'diff', '--cached', '--name-only', '--no-renames', '-z')).stdout.split('\0').filter(Boolean);
+    files.forEach(checkPath);
+    await git(dir, 'commit', '-m', `improve: ${p.title}`);
+    const commit = (await git(dir, 'rev-parse', 'HEAD')).stdout.trim();
+    const after = await runTests(dir, root);
+    report = { files, commit, before, after };
+    if (after.ok) status = 'awaiting_approval';
   } catch (e) {
     report = { ...report, error: (e as Error).message.slice(0, 800) };
   }
-  await removeTree(root, id, status === 'failed').catch(() => {});
+  // Không chạy git bên trong thư mục đã cho mã lạ ghi vào: xoá rồi prune từ kho chính.
+  rmSync(temp, { recursive: true, force: true });
+  await git(root, 'worktree', 'prune').catch(() => {});
+  if (status === 'failed') await removeBranch(root, id);
   await db.update(proposals).set({ status, report }).where(eq(proposals.id, id));
   return { status, report };
 }
@@ -151,7 +168,7 @@ export async function decideProposal(actor: Actor, id: string, action: 'test' | 
 
   if (action === 'reject') {
     need('proposed', 'awaiting_approval', 'failed');
-    if (p.kind === 'code') await removeTree(root, id, true).catch(() => {});
+    if (p.kind === 'code') await removeBranch(root, id);
     await set('rejected');
   } else if (action === 'test') {
     need('proposed', 'failed');
@@ -173,10 +190,13 @@ export async function decideProposal(actor: Actor, id: string, action: 'test' | 
     } else if (p.kind === 'code') {
       need('awaiting_approval');
       if ((await git(root, 'status', '--porcelain', '--untracked-files=no')).stdout.trim()) throw conflict('Mã nguồn chính đang có thay đổi chưa commit, chưa thể gộp.');
-      try { await git(root, 'merge', '--no-ff', '-m', `merge: ${p.title}`, `improve/${id}`); }
+      const changed = (await git(root, 'diff', '--name-only', '--no-renames', '-z', `HEAD...${p.report!.commit}`)).stdout.split('\0').filter(Boolean);
+      changed.forEach(checkPath);
+      // Gộp đúng commit đã kiểm thử, không gộp theo tên nhánh.
+      try { await git(root, 'merge', '--no-ff', '-m', `merge: ${p.title}`, p.report!.commit); }
       catch { await git(root, 'merge', '--abort').catch(() => {}); throw conflict('Gộp bị xung đột, đã huỷ. Tạo đề xuất mới trên mã hiện tại.'); }
       const commit = (await git(root, 'rev-parse', 'HEAD')).stdout.trim();
-      await git(root, 'branch', '-d', `improve/${id}`).catch(() => {});
+      await removeBranch(root, id);
       await set('merged', { report: { ...p.report, mergeCommit: commit } });
     } else { need('proposed'); await set('approved'); }
   } else {

@@ -3,7 +3,8 @@
 - [x] G1 nghiệp vụ + test
 - [x] G2 giao diện công khai, khu quản trị
 - [x] G3 E2E, ảnh chụp, ma trận nghiệm thu
-- [ ] G4 rà bảo mật (sao lưu, tài liệu đã xong)
+- [x] G4 sao lưu, rà bảo mật, tài liệu
+- [ ] Trước khi đưa lên Internet: các mục bảo mật trong README
 
 ## Còn thiếu so với đặc tả (xem docs/NGHIEM_THU.csv)
 - [ ] Nội dung trang Nhà trường / Phụ huynh sửa được qua CMS; danh sách chương trình khác nhau

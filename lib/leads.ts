@@ -1,11 +1,11 @@
 import { and, desc, eq, sql } from 'drizzle-orm';
 import { randomBytes } from 'node:crypto';
 import { z } from 'zod';
-import { CONTACT_ROLES, GRADE_BANDS, LEAD_LIMITS, PIPELINE, REGIONS } from '@/config/business';
+import { CHANNELS, CONTACT_ROLES, GRADE_BANDS, LEAD_LIMITS, PIPELINE, REGIONS } from '@/config/business';
 import { db } from '@/db/client';
 import { consentEvents, events, leadActivities, leads, privacyRequests, users } from '@/db/schema';
 import { audit } from './audit';
-import { decrypt, encrypt, hmac, maskContact, sha256 } from './crypto';
+import { decrypt, encrypt, hmac, maskContact } from './crypto';
 import { conflict, forbidden, invalid, isUniqueViolation, notFound } from './errors';
 import { can, requirePermission, type Actor } from './rbac';
 import { csvCell } from './text';
@@ -35,13 +35,19 @@ export async function createLead(raw: unknown, idempotencyKey: string, origin = 
   if (!parsed.success) throw invalid('Vui lòng kiểm tra lại thông tin.', Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
   const v = parsed.data;
   if (v.website) return { lead_ref: 'SG-000000', replay: false }; // bẫy bot: trả lời như thường, không lưu
-  const bodyHash = sha256(JSON.stringify({ ...v, firstTouch: undefined, lastTouch: undefined }));
+  const bodyHash = hmac(JSON.stringify({ ...v, firstTouch: undefined, lastTouch: undefined }));
   const replay = async () => {
     const [old] = await db.select().from(leads).where(eq(leads.idempotencyKey, idempotencyKey));
     if (!old) return null;
     if (old.bodyHash !== bodyHash) throw conflict('Yêu cầu này đã gửi với nội dung khác. Tải lại trang để gửi mới.');
     return { lead_ref: old.ref, replay: true };
   };
+  // Nguồn truy cập do khách gửi lên: chỉ nhận kênh trong danh sách và đường dẫn hợp lệ.
+  for (const t of [v.firstTouch, v.lastTouch]) {
+    if (!t) continue;
+    if (!(CHANNELS as readonly string[]).includes(t.channel)) t.channel = 'unknown';
+    if (!/^\/[\w\-./]*$/.test(t.landing ?? '')) t.landing = '/tu-van';
+  }
   const existing = await replay();
   if (existing) return existing;
   const ref = `SG-${randomBytes(4).toString('hex').toUpperCase()}`;
@@ -132,7 +138,7 @@ export async function privacyAction(actor: Actor, id: string, type: 'access' | '
   await db.insert(privacyRequests).values({ leadId: id, type, status: 'done', closedAt: new Date() });
   if (type === 'withdraw_marketing') await db.insert(consentEvents).values({ leadId: id, kind: 'marketing', granted: false, policyVersion: lead.consents[0]?.policyVersion ?? LEAD_LIMITS.policyVersion });
   if (type === 'delete') {
-    await db.update(leads).set({ name: '[đã xoá theo yêu cầu]', organization: null, emailEnc: null, phoneEnc: null, contactHash: `deleted:${id}`, need: '[đã xoá]', desiredTime: null, firstTouch: null, lastTouch: null, bodyHash: '' }).where(eq(leads.id, id));
+    await db.update(leads).set({ name: '[đã xoá theo yêu cầu]', organization: null, emailEnc: null, phoneEnc: null, contactHash: `deleted:${id}`, need: '[đã xoá]', desiredTime: null, lostReason: null, firstTouch: null, lastTouch: null, bodyHash: '' }).where(eq(leads.id, id));
     await db.delete(leadActivities).where(eq(leadActivities.leadId, id));
   }
   await audit(actor, `privacy.${type}`, id);

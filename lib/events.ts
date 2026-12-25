@@ -7,7 +7,7 @@ export const CLIENT_EVENTS = ['page_view', 'search_submit', 'filter_apply', 'vie
 const PROP_KEYS = ['slug', 'cta', 'grade', 'theme', 'region', 'duration', 'results', 'code'];
 
 export const eventInput = z.object({
-  name: z.enum(CLIENT_EVENTS), path: z.string().regex(/^\/[^?#]*$/).max(200), sessionId: z.string().regex(/^[\w-]{0,60}$/).default(''),
+  name: z.enum(CLIENT_EVENTS), path: z.string().regex(/^\/[\w\-./]*$/).max(200), sessionId: z.string().regex(/^[\w-]{0,60}$/).default(''),
   channel: z.enum(CHANNELS).default('unknown'), props: z.record(z.string(), z.union([z.string().max(80), z.number()])).default({}),
 });
 

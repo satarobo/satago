@@ -42,6 +42,10 @@ Chế độ “Thật” chưa từng được chạy (chưa có khoá).
 ## Trước khi đưa lên Internet (chưa làm)
 Tên miền, HTTPS, mật khẩu cho Postgres, `SITE_URL`, `SHOW_SAMPLE_DATA=false`, giới hạn tần suất tại proxy (hiện nằm trong bộ nhớ và dựa vào `x-forwarded-for`), sao lưu định kỳ, giám sát, rà chính sách quyền riêng tư.
 
+Từ rà bảo mật 25/12, còn phải làm trước khi mở ra Internet: để khoá giải mã tách khỏi bản sao lưu; thêm chức năng đổi mật khẩu rồi xoá `.data/tai-khoan-quan-tri.txt`; siết CSP (đang cho script nội dòng) và bật HSTS; xoá EXIF/GPS của ảnh tải lên; proxy phải tự ghi `x-forwarded-for` và chặn yêu cầu quá lớn.
+
+Mặc định web chỉ nghe trên 127.0.0.1.
+
 ## Nâng cấp
 `git log` để xem mốc; chạy `npm run typecheck`, `npm test`, `npm run test:e2e` (CSDL riêng `satago_e2e`, cổng 3601) trước khi commit. Đổi lược đồ: sửa `db/schema.ts` → `npm run db:generate` → `npm run db:migrate`.
 

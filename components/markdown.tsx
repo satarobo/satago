@@ -10,7 +10,7 @@ function inline(text: string): ReactNode[] {
   while ((m = re.exec(text))) {
     if (m.index > last) out.push(text.slice(last, m.index));
     if (m[1]) out.push(<strong key={k++}>{m[1]}</strong>);
-    else if (/^\/(?!\/)/.test(m[3])) out.push(<Link key={k++} href={m[3]} data-event="internal_link_click">{m[2]}</Link>);
+    else if (/^\/(?!\/)[^\\]*$/.test(m[3])) out.push(<Link key={k++} href={m[3]} data-event="internal_link_click">{m[2]}</Link>);
     else if (/^https:\/\//.test(m[3])) out.push(<a key={k++} href={m[3]} rel="noopener nofollow" target="_blank">{m[2]}</a>);
     else out.push(m[2]);
     last = re.lastIndex;

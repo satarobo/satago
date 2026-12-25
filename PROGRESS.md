@@ -4,4 +4,4 @@
 - G2: website công khai + khu quản trị, `next build` đạt.
 - G3: 12 kịch bản trình duyệt đạt (1440px, 390px); ma trận `docs/NGHIEM_THU.csv`: 24 đạt, 16 có nhưng chưa test, 27 một phần, 3 chưa làm.
 - G4: sao lưu + khôi phục thử đạt; `npm audit --omit=dev` 0 lỗ hổng; tài liệu vận hành.
-- Đang chờ: kết quả rà bảo mật.
+- Rà bảo mật: đã sửa lỗi cao (lách bảo vệ bản vá, chạy mã không hộp cát, nghe mọi địa chỉ) và phần lớn mục còn lại; việc dành cho lúc đưa lên Internet ghi ở README.

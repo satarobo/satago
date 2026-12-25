@@ -107,4 +107,4 @@ export const BANNED_CLAIMS: { phrase: string; reason: string }[] = [
 ];
 
 // Đường dẫn mà bản vá tự nâng cấp không được phép đụng tới.
-export const PROTECTED_PATHS = ['lib/auth', 'lib/rbac', 'lib/crypto', 'lib/keys', 'lib/improve', 'lib/guard', 'db/', 'config/business', 'scripts/', 'package.json', 'package-lock.json', 'next.config', 'proxy.ts', 'docker-compose', '.githooks', '.gitleaks', '.gitignore', 'vitest.config', 'tests/'];
+export const PROTECTED_PATHS = ['lib/auth', 'lib/rbac', 'lib/crypto', 'lib/keys', 'lib/improve', 'lib/guard', 'lib/session', 'lib/leads', 'lib/audit', 'lib/http', 'app/admin/actions', 'app/admin/export', 'app/api/', 'db/', 'config/business', 'scripts/', 'package.json', 'package-lock.json', 'next.config', 'proxy.ts', 'docker-compose', '.githooks', '.gitleaks', '.gitignore', 'vitest.config', 'tests/'];

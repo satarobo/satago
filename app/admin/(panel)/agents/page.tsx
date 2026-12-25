@@ -33,7 +33,7 @@ export default async function Agents({ searchParams }: { searchParams: SearchPar
       {tab === 'agents' && <AgentList actor={actor} />}
       {tab === 'tasks' && <Tasks />}
       {tab === 'review' && <Review />}
-      {tab === 'cost' && <Cost />}
+      {tab === 'cost' && <Cost showLog={can(actor, 'agent.admin')} />}
       {tab === 'improve' && <Improve actor={actor} />}
     </>
   );
@@ -93,12 +93,12 @@ async function Review() {
     );
   })}</>;
 }
-async function Cost() {
+async function Cost({ showLog }: { showLog: boolean }) {
   const runs = await db.select().from(agentRuns).orderBy(desc(agentRuns.createdAt)).limit(100);
   const logs = await db.select().from(auditLogs).orderBy(desc(auditLogs.createdAt)).limit(40);
   return (<>
     <Panel title="Chi phí theo lượt chạy"><Table head={['Lúc', 'Agent', 'Chế độ', 'Token vào/ra', 'USD', 'ms', 'Kết quả']} empty={!runs.length}>{runs.map((r) => <tr key={r.id}><td>{formatDateTime(r.createdAt)}</td><td>{r.agentCode}</td><td>{r.provider}</td><td>{r.inputTokens}/{r.outputTokens}</td><td>{r.costUsd.toFixed(4)}</td><td>{r.durationMs}</td><td>{r.status}</td></tr>)}</Table></Panel>
-    <Panel title="Nhật ký thao tác"><Table head={['Lúc', 'Ai', 'Hành động', 'Đối tượng']}>{logs.map((l) => <tr key={l.id}><td>{formatDateTime(l.createdAt)}</td><td>{l.actor}</td><td>{l.action}</td><td className="break-all">{l.target}</td></tr>)}</Table></Panel>
+    {showLog && <Panel title="Nhật ký thao tác"><Table head={['Lúc', 'Ai', 'Hành động', 'Đối tượng']}>{logs.map((l) => <tr key={l.id}><td>{formatDateTime(l.createdAt)}</td><td>{l.actor}</td><td>{l.action}</td><td className="break-all">{l.target}</td></tr>)}</Table></Panel>}
   </>);
 }
 async function Improve({ actor }: { actor: Actor }) {
@@ -107,7 +107,7 @@ async function Improve({ actor }: { actor: Actor }) {
   return (<>
     <Panel title="AI tự nâng cấp có kiểm soát">
       <p className="mb-3 text-sm">Đề xuất → kiểm thử trên nhánh riêng → chủ quản trị duyệt → gộp → có thể hoàn tác. Không tự triển khai. Bản vá không được đụng đăng nhập, phân quyền, mã hoá, cơ sở dữ liệu, cấu hình bảo mật hay kiểm thử.</p>
-      <p className="mb-3 rounded-lg bg-accent p-3 text-sm font-semibold">Chạy kiểm thử bản vá nghĩa là chạy mã trong bản vá trên máy này (không phải môi trường cách ly tuyệt đối). Đọc kỹ diff trước khi bấm “Kiểm thử”.</p>
+      <p className="mb-3 rounded-lg bg-accent p-3 text-sm font-semibold">Kiểm thử bản vá chạy mã lạ trong hộp cát macOS (không mạng, không đọc thư mục người dùng). Hộp cát không phải máy ảo, và mã đã gộp sẽ chạy không giới hạn: đọc kỹ diff trước khi bấm.</p>
       {can(actor, 'agent.operate') && btn(proposalAction, 'scan', 'all', 'Quét kết quả bị từ chối để đề xuất lời nhắc')}
       {can(actor, 'agent.operate') && <details className="mt-3"><summary className="min-h-9 cursor-pointer underline">Tạo đề xuất thủ công</summary>
         <ActionForm action={proposalAction} className="mt-2 grid gap-2"><input type="hidden" name="op" value="create" />
