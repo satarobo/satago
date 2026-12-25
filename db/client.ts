@@ -28,3 +28,9 @@ export async function closeDb() {
   h.sql = undefined;
   h.db = undefined;
 }
+
+/** Một kết nối giữ riêng (dùng cho khoá chỉ-một-tiến-trình). */
+export async function reserveConnection() {
+  connect();
+  return h.sql!.reserve();
+}

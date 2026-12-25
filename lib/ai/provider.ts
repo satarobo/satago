@@ -1,9 +1,10 @@
 import Anthropic from '@anthropic-ai/sdk';
 import { AI } from '@/config/business';
 import { providerConfig } from '../keys';
+import { runCli } from './cli';
 import { getSetting } from '../settings';
 
-export type ProviderMode = 'none' | 'test' | 'live';
+export type ProviderMode = 'none' | 'test' | 'live' | 'cli';
 export type Completion = { text: string; inputTokens: number; outputTokens: number; model: string };
 
 export async function providerMode(): Promise<ProviderMode> {
@@ -23,6 +24,10 @@ export class ProviderError extends Error {
 }
 
 export async function complete(args: { model: string; system: string; user: string; schema: Record<string, unknown> }): Promise<Completion> {
+  if ((await providerMode()) === 'cli') {
+    const r = await runCli(args).catch((e) => { throw new ProviderError((e as Error).message, true); });
+    return { text: JSON.stringify(r.value), inputTokens: r.inputTokens, outputTokens: r.outputTokens, model: args.model };
+  }
   const apiKey = providerConfig().anthropicApiKey;
   if (!apiKey) throw new ProviderError('Chưa có khoá API (ANTHROPIC_API_KEY hoặc .data/providers.json).', false);
   const client = new Anthropic({ apiKey, maxRetries: 2, timeout: 240_000 });

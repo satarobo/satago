@@ -9,3 +9,6 @@
 | G4 | Sao lưu/khôi phục, rà bảo mật, tài liệu vận hành | Không còn lỗi nghiêm trọng |
 
 Sau đó (cần chủ dự án): tên miền, pháp nhân, nội dung/giá thật, khoá AI, GSC/GA4, máy chủ.
+
+## G6 — Agent tăng trưởng (25/12/2026)
+Từ khóa, viết và đăng 3 bài/ngày, tối ưu, theo dõi đối thủ, Telegram, quà tặng trong bài, báo index. Chi tiết: `AGENT_TANG_TRUONG.md`.

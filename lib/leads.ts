@@ -168,3 +168,29 @@ export async function exportLeads(actor: Actor) {
   return '\uFEFF' + [head, ...rows.map((l) => [l.ref, l.createdAt.toISOString(), l.role, l.name, l.organization, l.emailEnc ? decrypt(l.emailEnc) : '', l.phoneEnc ? decrypt(l.phoneEnc) : '', l.status])]
     .map((r) => r.map(csvCell).join(',')).join('\n');
 }
+
+const giftInput = z.object({
+  name: z.string('Nhập họ tên').trim().min(2, 'Nhập ít nhất 2 ký tự').max(80),
+  email: z.email('Email chưa đúng định dạng').max(160),
+  consent: z.literal(true, 'Cần đồng ý để SataGo gửi quà và lưu thông tin'),
+  marketing: z.boolean().default(false),
+  page: z.string().max(160).regex(/^\/[\w\-./]*$/).catch('/kien-thuc'),
+  website: z.string().optional(),
+});
+/** Nhận quà tặng trong bài viết: chỉ lấy tên và email, đưa vào CRM. Gửi lại cùng email thì không tạo bản trùng. */
+export async function createGiftLead(raw: unknown): Promise<{ created: boolean }> {
+  const parsed = giftInput.safeParse(raw);
+  if (!parsed.success) throw invalid('Vui lòng kiểm tra lại thông tin.', Object.fromEntries(parsed.error.issues.map((i) => [String(i.path[0]), i.message])));
+  const v = parsed.data;
+  if (v.website) return { created: false };
+  const email = v.email.toLowerCase(), key = `qua:${hmac(email)}`;
+  return db.transaction(async (tx) => {
+    const [lead] = await tx.insert(leads).values({
+      ref: `SG-${randomBytes(4).toString('hex').toUpperCase()}`, role: 'parent', name: v.name, emailEnc: encrypt(v.email), contactHash: hmac(email), preferredChannel: 'email',
+      need: `Nhận quà tặng “Kỹ năng đi du lịch trải nghiệm cùng gia đình” tại ${v.page}`, idempotencyKey: key, bodyHash: hmac(email),
+    }).onConflictDoNothing().returning();
+    if (!lead) return { created: false };
+    await tx.insert(consentEvents).values([{ leadId: lead.id, kind: 'contact', granted: true, policyVersion: LEAD_LIMITS.policyVersion }, { leadId: lead.id, kind: 'marketing', granted: v.marketing, policyVersion: LEAD_LIMITS.policyVersion }]);
+    return { created: true };
+  });
+}

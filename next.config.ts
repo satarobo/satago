@@ -16,7 +16,7 @@ const config: NextConfig = {
   poweredByHeader: false,
   serverExternalPackages: ['postgres'],
   async headers() {
-    return [{ source: '/:path*', headers: [
+    return [{ source: '/qua-tang/:path*', headers: [{ key: 'X-Robots-Tag', value: 'noindex' }] }, { source: '/:path*', headers: [
       { key: 'Content-Security-Policy', value: csp },
       { key: 'X-Content-Type-Options', value: 'nosniff' },
       { key: 'X-Frame-Options', value: 'DENY' },

@@ -71,14 +71,14 @@ export async function runAgentJob(job: typeof jobs.$inferSelect) {
     throw new Blocked(`Chạm trần ngân sách tháng (${cfg.monthlyBudgetUsd} USD).`);
 
   const started = Date.now();
-  const base = { jobId: job.id, agentCode: def.code, promptVersionId: prompt.id, provider: mode, model: mode === 'live' ? cfg.model : 'kiem-thu', input: input as any, origin };
+  const base = { jobId: job.id, agentCode: def.code, promptVersionId: prompt.id, provider: mode, model: mode === 'test' ? 'kiem-thu' : cfg.model, input: input as any, origin };
   let usage = { inputTokens: 0, outputTokens: 0, costUsd: 0 };
   try {
     let raw: unknown;
     if (mode === 'test') raw = { output: def.test(input), sources: input.knowledge.slice(0, 3).map((k) => ({ url: `kho:${k.source}`, locator: k.locator })), assumptions: ['Kết quả sinh bởi bộ kiểm thử tất định, không phải mô hình AI.'], risk_flags: [], confidence: 0 };
     else {
       const res = await complete({ model: cfg.model, system, user, schema: z.toJSONSchema(def.output) as Record<string, unknown> });
-      usage = { inputTokens: res.inputTokens, outputTokens: res.outputTokens, costUsd: costUsd(cfg.model, res.inputTokens, res.outputTokens) };
+      usage = { inputTokens: res.inputTokens, outputTokens: res.outputTokens, costUsd: mode === 'live' ? costUsd(cfg.model, res.inputTokens, res.outputTokens) : 0 };
       raw = JSON.parse(res.text);
     }
     const parsed = def.output.parse(raw) as any;
@@ -109,13 +109,12 @@ export async function reviewRun(actor: Actor, runId: string, accept: boolean): P
       message = `Đã thêm ${r.added} từ khóa (${r.duplicates} trùng).`;
     } else if (run.agentCode === 'A06') {
       const sources = (run.output as any).sources.map((x: any) => [x.locator, x.url]);
-      const author: Actor = { id: actor.id, name: actor.name, role: 'owner' };
-      await createEntry(author, 'article', `${o.slug}-${run.id.slice(0, 4)}`, { title: o.title, category: o.category, summary: o.summary, body: o.body, metaTitle: o.meta_title, metaDescription: o.meta_description, sources, reviewerName: '' }, run.origin === 'test' ? 'sample' : 'real');
+      await createEntry(actor, 'article', `${o.slug}-${run.id.slice(0, 4)}`, { title: o.title, category: o.category, summary: o.summary, body: o.body, metaTitle: o.meta_title, metaDescription: o.meta_description, sources, reviewerName: '' }, run.origin === 'test' ? 'sample' : 'real');
       message = 'Đã tạo bài NHÁP trong CMS. Cần điền người kiểm duyệt và đi qua các bước duyệt.';
     } else if (run.agentCode === 'A09' && input.article) {
-      const { latest, entry } = await getForEdit({ ...actor, role: 'owner' }, input.article.id);
+      const { latest, entry } = await getForEdit(actor, input.article.id);
       if (run.origin === 'test' && entry.origin === 'real') throw conflict('Kết quả kiểm thử không được áp vào nội dung thật.');
-      await saveRevision({ ...actor, role: 'owner' }, entry.id, latest.version, { ...latest.data, metaTitle: o.meta_title, metaDescription: o.meta_description }, `Đề xuất SEO từ agent A09 (${run.origin})`);
+      await saveRevision(actor, entry.id, latest.version, { ...latest.data, metaTitle: o.meta_title, metaDescription: o.meta_description }, `Đề xuất SEO từ agent A09 (${run.origin})`);
       message = 'Đã tạo phiên bản NHÁP với thẻ SEO mới.';
     }
   }

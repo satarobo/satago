@@ -19,6 +19,9 @@ import { cancelJob, retryJob } from '@/lib/jobs';
 import { importKeywords, scoreKeyword } from '@/lib/keywords';
 import { privacyAction, updateLead } from '@/lib/leads';
 import { importSearchCsv } from '@/lib/metrics';
+import { rollbackLessons } from '@/lib/growth/learn';
+import { addCompetitor } from '@/lib/growth/spy';
+import { approvePlan, rejectPlan } from '@/lib/growth/writer';
 import { requirePermission, type Actor } from '@/lib/rbac';
 import { getActor, COOKIE } from '@/lib/session';
 import { setSetting, siteUrl } from '@/lib/settings';
@@ -206,7 +209,7 @@ export async function settingsAction(_: State, f: FormData) {
     if (op === 'provider') {
       requirePermission(a, 'settings.manage');
       const mode = s(f, 'mode');
-      if (!['none', 'test', 'live'].includes(mode)) throw invalid('Chế độ không hợp lệ.');
+      if (!['none', 'test', 'live', 'cli'].includes(mode)) throw invalid('Chế độ không hợp lệ.');
       await setSetting('ai_provider_mode', mode); await audit(a, 'settings.provider', mode);
       return 'Đã đổi chế độ nhà cung cấp AI.';
     }
@@ -221,5 +224,20 @@ export async function settingsAction(_: State, f: FormData) {
       return 'Đã cập nhật tài khoản. Người này cần đăng nhập lại.';
     }
     throw invalid('Thao tác không hợp lệ.');
+  });
+}
+
+export async function growthAction(_: State, f: FormData): Promise<State> {
+  return act(async (actor) => {
+    requirePermission(actor, 'entry.publish');
+    const op = s(f, 'op');
+    if (op === 'approve') { await approvePlan(actor, s(f, 'id')); return 'Đã duyệt.'; }
+    if (op === 'reject') await rejectPlan(actor, s(f, 'id'));
+    else if (op === 'pause' || op === 'resume') await setSetting('growth_paused', op === 'pause');
+    else if (op === 'auto-on' || op === 'auto-off') await setSetting('autopilot', op === 'auto-on');
+    else if (op === 'competitor') { if (!(await addCompetitor(actor, s(f, 'domain')))) throw invalid('Tên miền chưa đúng.'); }
+    else if (op === 'rollback') await rollbackLessons(actor);
+    else throw invalid('Thao tác không hợp lệ.');
+    await audit(actor, `growth.${op}`, s(f, 'id') || s(f, 'domain') || '-');
   });
 }

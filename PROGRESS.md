@@ -7,3 +7,4 @@
 - G4: sao lưu + khôi phục thử đạt; `npm audit --omit=dev` 0 lỗ hổng; tài liệu vận hành.
 - Rà bảo mật: đã sửa lỗi cao (lách bảo vệ bản vá, chạy mã không hộp cát, nghe mọi địa chỉ) và phần lớn mục còn lại; việc dành cho lúc đưa lên Internet ghi ở README.
 - Kiểm tra cuối: typecheck đạt, 42 test đơn vị/tích hợp, 14 kịch bản trình duyệt, build đạt.
+- G6: agent tăng trưởng (`AGENT_TANG_TRUONG.md`). 63 test đơn vị/tích hợp, 16 kịch bản trình duyệt, build đạt. Đã chạy thật: viết-đăng 3 bài, rút bài học, xu hướng, gợi ý từ khóa. Chưa chạy thật: Telegram, IndexNow, theo dõi đối thủ (chưa có tên miền đối thủ).

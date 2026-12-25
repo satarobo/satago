@@ -19,7 +19,7 @@ export default async function Settings() {
       <Title>Cài đặt</Title>
       <Panel title="Nhà cung cấp AI">
         <ActionForm action={settingsAction} className="flex flex-wrap items-end gap-2"><input type="hidden" name="op" value="provider" />
-          <label><span className="label">Chế độ</span><select name="mode" className="input" defaultValue={mode}><option value="none">Không có</option><option value="test">Kiểm thử (không gọi AI)</option><option value="live">Thật (Claude API, tính phí)</option></select></label><button className="btn-primary">Lưu</button></ActionForm>
+          <label><span className="label">Chế độ</span><select name="mode" className="input" defaultValue={mode}><option value="none">Không có</option><option value="test">Kiểm thử (không gọi AI)</option><option value="cli">Claude Code trên máy (dùng gói đăng nhập)</option><option value="live">Thật (Claude API, tính phí)</option></select></label><button className="btn-primary">Lưu</button></ActionForm>
         <p className="mt-2 text-sm">Khoá API: {liveKeyPresent() ? 'đã cấu hình' : 'chưa có — đặt trong .data/providers.json (mẫu: config/providers.example.json)'}. Mô hình mặc định yêu cầu lưu dữ liệu 30 ngày phía Anthropic.</p>
       </Panel>
       <Panel title="Trạng thái kết nối">

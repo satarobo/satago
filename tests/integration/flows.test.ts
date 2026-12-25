@@ -108,7 +108,9 @@ describe('Agent', () => {
     await enqueueAgent(who['ai-operator'], 'A06', { topic: 'bảo tàng' }); await processOne();
     const [run] = await db.select().from(agentRuns).where(eq(agentRuns.agentCode, 'A06'));
     expect(run.origin).toBe('test');
-    await reviewRun(who['ai-operator'], run.id, true);
+    // Người chỉ vận hành agent không có quyền soạn nội dung thì không tạo được bài.
+    await expect(reviewRun(who['ai-operator'], run.id, true)).rejects.toMatchObject({ status: 403 });
+    await reviewRun(who.owner, run.id, true);
     const made = await db.execute(sql`select published_revision_id from entries where slug like ${'bao-tang%' + run.id.slice(0, 4)}`) as any;
     expect(made[0].published_revision_id).toBeNull();
     await expect(reviewRun(who['ai-operator'], run.id, true)).rejects.toMatchObject({ status: 409 });

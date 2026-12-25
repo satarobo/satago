@@ -14,7 +14,7 @@ import { getSetting } from '@/lib/settings';
 import { formatDateTime } from '@/lib/text';
 
 const TABS = { agents: 'Agent', tasks: 'Hàng đợi', review: 'Chờ duyệt', cost: 'Chi phí & nhật ký', improve: 'Tự nâng cấp' };
-const MODES = { none: 'Không có (mọi tác vụ bị chặn)', test: 'Kiểm thử (tất định, không gọi AI, chi phí 0)', live: 'Thật (gọi Claude, tính phí)' };
+const MODES = { none: 'Không có (mọi tác vụ bị chặn)', test: 'Kiểm thử (tất định, không gọi AI, chi phí 0)', live: 'Thật (gọi Claude, tính phí)', cli: 'Claude Code trên máy' };
 const btn = (action: typeof agentAction, op: string, id: string, label: string, primary = false) => (
   <ActionForm action={action} className="inline-block"><input type="hidden" name="op" value={op} /><input type="hidden" name="id" value={id} /><button className={primary ? 'btn-primary mr-2' : 'btn-sm mr-1'}>{label}</button></ActionForm>
 );

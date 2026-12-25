@@ -2,8 +2,10 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { headings, Markdown } from '@/components/markdown';
+import { ArticleCard, Cover, readingMinutes } from '@/components/article';
+import { GiftCard, GiftPopup } from '@/components/gift';
 import { ViewEvent } from '@/components/tracker';
-import { Breadcrumb, CtaBand, Empty, EntryCard, Hero, JsonLd, SampleBadge, Section } from '@/components/ui';
+import { Breadcrumb, Empty, EntryCard, Hero, JsonLd, SampleBadge, Section } from '@/components/ui';
 import { KNOWLEDGE_CATEGORIES, SITE } from '@/config/business';
 import { findRedirect, getPublished, listPublished } from '@/lib/entries';
 import { entryMetadata } from '@/lib/seo';
@@ -43,32 +45,36 @@ export default async function Page({ params }: Props) {
     );
   }
   const all = await listPublished(['article']);
-  const related = [...all.filter((a) => d.related?.includes(a.slug)), ...all.filter((a) => a.id !== item.id && !d.related?.includes(a.slug) && (a.data.topic === d.topic || a.data.category === d.category))].slice(0, 4);
+  const related = [...all.filter((a) => d.related?.includes(a.slug)), ...all.filter((a) => a.id !== item.id && !d.related?.includes(a.slug) && (a.data.topic === d.topic || a.data.category === d.category))].slice(0, 3);
   const toc = headings(d.body);
   const cta = { label: d.ctaLabel || 'Trao đổi với SataGo', href: /^\/(?!\/)[^\\]*$/.test(d.ctaHref ?? '') ? d.ctaHref : '/tu-van' };
+  const faq: [string, string][] = d.faq ?? [];
+  const contents = [...toc, ...(faq.length ? [{ id: 'cau-hoi-thuong-gap', text: 'Câu hỏi thường gặp' }] : []), { id: 'nguon-tham-khao', text: 'Nguồn tham khảo' }];
   return (
     <>
       <div className="wrap">
         <Breadcrumb items={[['Kiến thức', '/kien-thuc'], [d.title]]} />
-        <header className="border-b border-line pb-6">
-          <span className="badge">{category}</span> <SampleBadge origin={item.origin} />
-          <h1 className="h1 mt-3 max-w-3xl">{d.title}</h1>
-          <p className="mt-3 max-w-2xl text-lg text-muted">{d.summary}</p>
-          <p className="mt-2 text-sm text-muted">Cập nhật {formatDate(item.updatedAt)} · Kiểm duyệt: {d.reviewerName || '—'}</p>
-        </header>
-        <div className="grid gap-8 py-6 lg:grid-cols-[1fr_280px]">
-          <article data-article>
-            <Markdown source={d.body} />
-            <section className="mt-8"><h2 className="h3">Nguồn tham khảo</h2><ul className="list-disc pl-6 text-sm">{(d.sources ?? []).map(([t, u]: [string, string]) => <li key={t + u}>{/^https:\/\//.test(u) ? <a className="underline" href={u} rel="noopener nofollow" target="_blank">{t}</a> : `${t}${u.startsWith('kho:') ? ' (tài liệu nội bộ)' : ` — ${u}`}`}</li>)}</ul></section>
-          </article>
-          <aside className="order-first h-fit lg:order-none lg:sticky lg:top-20">
-            {toc.length > 0 && <nav aria-label="Mục lục" className="card"><p className="font-semibold">Mục lục</p><ul className="mt-2 text-sm">{toc.map((h) => <li key={h.id}><a className="inline-block py-1 hover:underline" href={`#${h.id}`}>{h.text}</a></li>)}</ul></nav>}
-            <Link href={cta.href} className="btn-primary mt-4 w-full text-center" data-cta="article_cta">{cta.label}</Link>
-          </aside>
-        </div>
+        <article data-article className="mx-auto max-w-[780px] pb-10">
+          <header>
+            <h1 className="h1">{d.title}</h1>
+            <p className="mt-4 flex flex-wrap gap-x-4 gap-y-1 text-sm text-muted">
+              <span>Tác giả: Ban biên tập SataGo</span><span>Đăng: {formatDate(item.publishedAt)}</span><span>Cập nhật: {formatDate(item.updatedAt)}</span>
+              <span>{readingMinutes(d)} phút đọc</span><span>Kiểm duyệt: {d.reviewerName || '—'}</span>
+            </p>
+            <p className="mt-2 flex flex-wrap gap-2"><Link href={`/kien-thuc?category=${d.category}`} className="badge">{category}</Link><SampleBadge origin={item.origin} /></p>
+          </header>
+          <div className="mt-5"><Cover data={d} hero /></div>
+          <p className="mt-5 rounded-r-xl border-l-4 border-accent bg-soft p-4"><strong>Trả lời nhanh: </strong>{d.quickAnswer || d.summary}</p>
+          <nav aria-label="Mục lục" className="card mt-5"><p className="font-semibold">Mục lục</p><ol className="mt-2 list-decimal pl-5 text-sm">{contents.map((h) => <li key={h.id}><a className="inline-block py-1 text-primary underline" href={`#${h.id}`}>{h.text}</a></li>)}</ol></nav>
+          <Markdown source={d.body} />
+          {faq.length > 0 && <section className="prose-s"><h2 id="cau-hoi-thuong-gap">Câu hỏi thường gặp</h2>{faq.map(([q, a]) => <div key={q}><h3>{q}</h3><p>{a}</p></div>)}</section>}
+          <section className="prose-s"><h2 id="nguon-tham-khao">Nguồn tham khảo</h2><ul>{(d.sources ?? []).map(([t, u]: [string, string]) => <li key={t + u}>{/^https:\/\//.test(u) ? <a href={u} rel="noopener nofollow" target="_blank">{t}</a> : `${t}${u.startsWith('kho:') ? ' (tài liệu nội bộ)' : ` — ${u}`}`}</li>)}</ul></section>
+          <aside className="mt-8 rounded-2xl border border-line bg-soft p-6"><p className="h3">Muốn SataGo cùng thiết kế chuyến đi?</p><p className="mt-1 text-sm text-muted">Nói cho chúng tôi độ tuổi, số học sinh và mục tiêu học tập.</p><Link href={cta.href} className="btn-primary mt-4" data-cta="article_cta">{cta.label}</Link></aside>
+          <GiftCard />
+        </article>
       </div>
-      {related.length > 0 && <Section title="Bài liên quan" soft><div className="grid-cards">{related.map((a) => <EntryCard key={a.id} item={a} />)}</div></Section>}
-      <CtaBand title="Cần SataGo hỗ trợ thiết kế hoạt động?" href={cta.href} label={cta.label} />
+      <GiftPopup />
+      {related.length > 0 && <Section title="Bài liên quan" soft><div className="grid-cards">{related.map((a) => <ArticleCard key={a.id} item={a} />)}</div></Section>}
       {item.origin === 'real' && <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.summary, datePublished: item.publishedAt, dateModified: item.updatedAt, author: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: `${siteUrl()}/kien-thuc/${slug}` }} />}
       <ViewEvent name="view_article" slug={slug} />
     </>

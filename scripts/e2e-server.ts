@@ -22,7 +22,7 @@ const [owner] = (await db.select().from(users)).filter((u) => u.role === 'owner'
 await testCycle({ id: owner.id, name: owner.name, role: 'owner' });
 await closeDb();
 
-const env = { ...process.env, LEAD_RATE_LIMIT: '200', NEXT_TELEMETRY_DISABLED: '1', SITE_URL: 'http://127.0.0.1:3601' };
+const env = { ...process.env, GROWTH: 'off', LEAD_RATE_LIMIT: '200', NEXT_TELEMETRY_DISABLED: '1', SITE_URL: 'http://127.0.0.1:3601' };
 const children = [
   spawn('node_modules/.bin/tsx', ['worker/index.ts'], { env, stdio: 'inherit' }),
   spawn('node_modules/.bin/next', ['start', '-p', '3601', '-H', '127.0.0.1'], { env, stdio: 'inherit' }),

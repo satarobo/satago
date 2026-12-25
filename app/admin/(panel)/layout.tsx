@@ -9,7 +9,7 @@ import { logoutAction } from '../actions';
 export const metadata: Metadata = { title: 'Quản trị', robots: { index: false, follow: false } };
 const NAV: [string, string, Permission[]][] = [
   ['/admin', 'Tổng quan', ['dashboard.read']], ['/admin/catalog', 'Sản phẩm', ['catalog.read']], ['/admin/content', 'Nội dung (CMS)', ['content.read']],
-  ['/admin/seo', 'SEO Center', ['seo.read']], ['/admin/agents', 'AI Agent Center', ['agent.read']], ['/admin/crm', 'CRM Center', ['crm.read_all', 'crm.read_assigned']],
+  ['/admin/seo', 'SEO Center', ['seo.read']], ['/admin/growth', 'Agent tăng trưởng', ['seo.read']], ['/admin/agents', 'AI Agent Center', ['agent.read']], ['/admin/crm', 'CRM Center', ['crm.read_all', 'crm.read_assigned']],
   ['/admin/assets', 'Thư viện ảnh', ['asset.edit']], ['/admin/settings', 'Cài đặt', ['settings.manage']],
 ];
 

@@ -117,3 +117,12 @@ export const proposals = pgTable('proposals', {
 });
 
 export const auditLogs = pgTable('audit_logs', { id: id(), actorId: uuid('actor_id'), actor: text('actor').notNull(), action: text('action').notNull(), target: text('target').notNull(), detail: jsonb('detail').$type<Record<string, unknown>>(), createdAt: created() });
+
+/** Lịch bài hằng ngày của agent viết. */
+export const contentPlan = pgTable('content_plan', {
+  id: id(), day: date('day').notNull(), slot: text('slot').notNull(), keyword: text('keyword').notNull(), status: text('status').notNull().default('planned'),
+  entryId: uuid('entry_id'), title: text('title'), score: integer('score'), notes: jsonb('notes').$type<string[]>().notNull().default([]), similarity: doublePrecision('similarity'),
+  publishAt: at('publish_at'), origin: origin(), createdAt: created(),
+}, (t) => [index('content_plan_day').on(t.day, t.status)]);
+export const competitors = pgTable('competitors', { id: id(), domain: text('domain').notNull().unique(), active: boolean('active').notNull().default(true), addedBy: text('added_by').notNull().default('người dùng'), checkedAt: at('checked_at'), createdAt: created() });
+export const competitorPages = pgTable('competitor_pages', { url: text('url').primaryKey(), competitorId: uuid('competitor_id').notNull().references(() => competitors.id, { onDelete: 'cascade' }), lastmod: text('lastmod'), baseline: boolean('baseline').notNull().default(false), firstSeen: created(), changedAt: at('changed_at') });

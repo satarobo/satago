@@ -13,3 +13,11 @@
 - [ ] Thứ tự trạng thái CRM; cảnh báo chưa lưu
 - [ ] Kết nối API GSC/GA4/Trends; sao lưu định kỳ
 - [ ] Viết test cho các mục “có nhưng chưa test” và “một phần” trong ma trận
+
+## G6 Agent tăng trưởng
+- [x] Viết → chấm → đăng (≥85), tự rút bài học
+- [x] Từ khóa, xu hướng, đối thủ, tối ưu, báo cáo, Telegram (thử bằng bot giả)
+- [x] Giao diện Kiến thức mới, pop-up quà tặng, feed/IndexNow
+- [ ] Ghép bot Telegram thật (cần token)
+- [ ] Cài dịch vụ 24/7 (chờ đồng ý)
+- [ ] Nối Search Console; đưa lên tên miền thật

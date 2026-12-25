@@ -8,6 +8,13 @@
       "when": 1798208962165,
       "tag": "0000_init",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1798211940055,
+      "tag": "0001_illegal_sinister_six",
+      "breakpoints": true
     }
   ]
 }

@@ -22,13 +22,27 @@ function inline(text: string): ReactNode[] {
 export const headings = (md: string) => md.split('\n').filter((l) => l.startsWith('## ')).map((l) => ({ text: l.slice(3).trim(), id: slugify(l.slice(3)) }));
 
 export function Markdown({ source }: { source: string }) {
-  const blocks = (source ?? '').replace(/\r\n/g, '\n').replace(/^(#{1,3} .*)$/gm, '\n$1\n').split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
+  // Tách khối khi đổi kiểu dòng, để danh sách/bảng viết liền đoạn văn vẫn dựng đúng.
+  const type = (l: string) => (/^#{1,3} /.test(l) ? 'h' : /^- /.test(l) ? 'ul' : /^\d+\. /.test(l) ? 'ol' : /^\|/.test(l) ? 'table' : /^>/.test(l) ? 'quote' : 'p');
+  const blocks: string[] = [];
+  let prev = '';
+  for (const line of (source ?? '').replace(/\r\n/g, '\n').split('\n')) {
+    const t = line.trim() ? type(line.trim()) : '';
+    if (t && (t !== prev || t === 'h')) blocks.push(line.trim());
+    else if (t) blocks[blocks.length - 1] += `\n${line.trim()}`;
+    prev = t;
+  }
+  const cells = (l: string) => l.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
   return (
     <div className="prose-s">
       {blocks.map((block, i) => {
         const lines = block.split('\n');
         const h = block.match(/^(#{1,3}) (.*)$/);
         if (h) return h[1].length === 3 ? <h3 key={i}>{inline(h[2])}</h3> : <h2 key={i} id={slugify(h[2])}>{inline(h[2])}</h2>;
+        if (lines.length > 1 && lines.every((l) => l.startsWith('|'))) {
+          const [head, ...rows] = lines.filter((l) => !/^\|[\s:|-]+\|?$/.test(l)).map(cells);
+          return <div key={i} className="scroll-x my-4"><table className="table"><thead><tr>{head.map((c, j) => <th key={j}>{inline(c)}</th>)}</tr></thead><tbody>{rows.map((r, k) => <tr key={k}>{r.map((c, j) => <td key={j}>{inline(c)}</td>)}</tr>)}</tbody></table></div>;
+        }
         if (lines.every((l) => /^- /.test(l))) return <ul key={i}>{lines.map((l, j) => <li key={j}>{inline(l.slice(2))}</li>)}</ul>;
         if (lines.every((l) => /^\d+\. /.test(l))) return <ol key={i}>{lines.map((l, j) => <li key={j}>{inline(l.replace(/^\d+\. /, ''))}</li>)}</ol>;
         if (lines.every((l) => l.startsWith('>'))) return <blockquote key={i}>{inline(lines.map((l) => l.replace(/^>\s?/, '')).join(' '))}</blockquote>;

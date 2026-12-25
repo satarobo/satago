@@ -18,3 +18,8 @@ Không có REST riêng: thao tác ghi đi qua server action (`app/admin/actions.
 Xuất tệp: `GET /admin/export/leads` (quyền crm.export), `GET /admin/export/keywords` (seo.read). 401 chưa đăng nhập, 403 thiếu quyền.
 
 `GET /admin/export/lead?id=<mã bản ghi>` (quyền privacy.manage): JSON dữ liệu của một khách theo yêu cầu cung cấp dữ liệu, có ghi nhật ký; không gồm ghi chú nội bộ.
+
+## Quà tặng và index
+| POST | /api/v1/gift | JSON cùng nguồn: `name`, `email`, `consent: true`, `marketing?`, `page`. 201 kèm đường dẫn tải; giới hạn như `leads` |
+|---|---|---|
+| GET | /feed.xml, /indexnow.txt | công khai |

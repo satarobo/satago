@@ -20,9 +20,9 @@ export function appKeys(): Keys {
   return (cache = JSON.parse(readFileSync(file, 'utf8')) as Keys);
 }
 
-export function providerConfig(): { anthropicApiKey?: string } {
+export function providerConfig(): { anthropicApiKey?: string; telegramBotToken?: string } {
   const file = join(dataDir(), 'providers.json');
-  let fromFile: { anthropicApiKey?: string } = {};
+  let fromFile: { anthropicApiKey?: string; telegramBotToken?: string } = {};
   if (existsSync(file)) fromFile = JSON.parse(readFileSync(file, 'utf8'));
-  return { anthropicApiKey: process.env.ANTHROPIC_API_KEY || fromFile.anthropicApiKey || undefined };
+  return { anthropicApiKey: process.env.ANTHROPIC_API_KEY || fromFile.anthropicApiKey || undefined, telegramBotToken: fromFile.telegramBotToken || undefined };
 }

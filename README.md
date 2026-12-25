@@ -50,3 +50,6 @@ Mặc định web chỉ nghe trên 127.0.0.1.
 `git log` để xem mốc; chạy `npm run typecheck`, `npm test`, `npm run test:e2e` (CSDL riêng `satago_e2e`, cổng 3601) trước khi commit. Đổi lược đồ: sửa `db/schema.ts` → `npm run db:generate` → `npm run db:migrate`.
 
 Tài liệu: ARCHITECTURE · DATABASE_SCHEMA · API_CONTRACT · AI_AGENT_REGISTRY · SEO_STRATEGY · FEEDBACK_LOOP · TEST_PLAN · PROGRESS.
+
+## Agent tăng trưởng
+Xem `AGENT_TANG_TRUONG.md`.
