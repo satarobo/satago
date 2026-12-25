@@ -1,0 +1,40 @@
+@import "tailwindcss";
+@import "@fontsource/be-vietnam-pro/400.css";
+@import "@fontsource/be-vietnam-pro/500.css";
+@import "@fontsource/be-vietnam-pro/600.css";
+@import "@fontsource/be-vietnam-pro/700.css";
+
+@theme {
+  --color-primary: #275e37; --color-primary-light: #5d9c43; --color-surface: #ffffff; --color-soft: #f5f8f2;
+  --color-ink: #183222; --color-muted: #4a6152; --color-line: #dde7dd; --color-accent: #f4b942; --color-danger: #a12622;
+  --font-sans: "Be Vietnam Pro", system-ui, sans-serif;
+}
+body { background: var(--color-surface); color: var(--color-ink); font-family: var(--font-sans); font-size: 16px; line-height: 1.55; }
+:focus-visible { outline: 3px solid var(--color-accent); outline-offset: 2px; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
+
+/* Ô lưới được phép co lại để bảng/thanh cuộn không làm tràn trang trên di động. */
+:where(.grid) > * { min-width: 0; }
+
+@utility btn {
+  @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl px-5 py-2 font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-60;
+}
+
+@layer components {
+  .wrap { @apply mx-auto w-full max-w-[1200px] px-4 md:px-6; }
+  .h1 { @apply text-[30px] font-bold leading-tight md:text-[44px]; }
+  .h2 { @apply text-2xl font-semibold leading-snug md:text-[30px]; }
+  .h3 { @apply text-lg font-semibold leading-snug; }
+  .btn-primary { @apply btn bg-primary text-white hover:bg-ink; }
+  .btn-outline { @apply btn border border-primary text-primary hover:bg-soft; }
+  .btn-sm { @apply inline-flex min-h-9 cursor-pointer items-center rounded-lg border border-line bg-white px-3 text-sm font-medium hover:bg-soft disabled:opacity-60; }
+  .card { @apply rounded-[20px] border border-line bg-white p-5; }
+  .input { @apply min-h-11 w-full rounded-lg border border-line bg-white px-3 py-2 text-base; }
+  .label { @apply mb-1 block text-sm font-medium; }
+  .badge { @apply inline-block rounded-full border border-line bg-soft px-3 py-0.5 text-xs font-medium text-primary; }
+  .badge-sample { @apply inline-block rounded-full bg-accent px-3 py-0.5 text-xs font-semibold text-ink; }
+  .grid-cards { @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3; }
+  .table { @apply w-full min-w-[640px] border-collapse text-sm [&_td]:border-b [&_td]:border-line [&_td]:p-2 [&_td]:align-top [&_th]:border-b [&_th]:border-line [&_th]:p-2 [&_th]:text-left [&_th]:font-semibold; }
+  .scroll-x { @apply w-full overflow-x-auto; }
+  .prose-s { @apply max-w-[72ch] [&_h2]:mt-8 [&_h2]:mb-3 [&_h2]:text-2xl [&_h2]:font-semibold [&_h3]:mt-6 [&_h3]:mb-2 [&_h3]:text-lg [&_h3]:font-semibold [&_p]:my-3 [&_ul]:my-3 [&_ul]:list-disc [&_ul]:pl-6 [&_ol]:my-3 [&_ol]:list-decimal [&_ol]:pl-6 [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-accent [&_blockquote]:bg-soft [&_blockquote]:p-3; }
+}

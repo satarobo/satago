@@ -1,0 +1,30 @@
+import Link from 'next/link';
+import type { ReactNode } from 'react';
+import { Header } from '@/components/nav';
+import { Tracker } from '@/components/tracker';
+import { SITE } from '@/config/business';
+
+const FOOTER: [string, [string, string][]][] = [
+  ['Khám phá', [['/chuong-trinh', 'Chương trình'], ['/diem-den', 'Điểm đến'], ['/kien-thuc', 'Kiến thức'], ['/hoi-dap', 'Hỏi đáp']]],
+  ['SataGo', [['/ve-satago', 'Về SataGo'], ['/an-toan-hoc-duong', 'An toàn học đường'], ['/guidego', 'GuideGo'], ['/tuyen-dung', 'Tuyển dụng']]],
+  ['Liên hệ', [['/tu-van', 'Gửi yêu cầu tư vấn'], ['/lien-he', 'Liên hệ'], ['/hop-tac', 'Hợp tác'], ['/chinh-sach/quyen-rieng-tu', 'Quyền riêng tư'], ['/chinh-sach/dieu-khoan', 'Điều khoản'], ['/chinh-sach/cookie', 'Cookie']]],
+];
+
+export default function PublicLayout({ children }: { children: ReactNode }) {
+  return (
+    <>
+      <Header />
+      <main id="noi-dung" className="min-h-[60vh]">{children}</main>
+      <footer className="bg-ink text-white">
+        <div className="wrap grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-4">
+          <div><img src="/brand/logo-white.svg" alt="SataGo" className="w-[160px]" /><p className="mt-4 text-sm">{SITE.descriptor}.<br />{SITE.slogan}.</p></div>
+          {FOOTER.map(([title, links]) => (
+            <nav key={title} aria-label={title}><p className="font-semibold">{title}</p><ul className="mt-2">{links.map(([href, label]) => <li key={href}><Link href={href} className="inline-block min-h-9 py-1 text-sm hover:underline">{label}</Link></li>)}</ul></nav>
+          ))}
+        </div>
+        <p className="wrap border-t border-white/20 py-4 text-xs">Thông tin pháp nhân, giấy phép và đầu mối liên hệ chính thức sẽ được công bố sau khi xác minh.</p>
+      </footer>
+      <Tracker />
+    </>
+  );
+}

@@ -9,3 +9,5 @@ test-results/
 playwright-report/
 .codegraph/
 .DS_Store
+test-results-anh/
+test-results/
