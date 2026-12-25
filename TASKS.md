@@ -16,8 +16,10 @@
 
 ## G6 Agent tăng trưởng
 - [x] Viết → chấm → đăng (≥85), tự rút bài học
-- [x] Từ khóa, xu hướng, đối thủ, tối ưu, báo cáo, Telegram (thử bằng bot giả)
-- [x] Giao diện Kiến thức mới, pop-up quà tặng, feed/IndexNow
+- [x] Đã chạy thật: từ khóa gợi ý, chủ đề xu hướng, rút bài học, đọc sơ đồ trang một website (trên CSDL thử)
+- [x] Chỉ thử bằng dữ liệu giả: Telegram, IndexNow, báo đề xuất từ bài mới của đối thủ, tối ưu theo thứ hạng
+- [x] Giao diện Kiến thức mới, pop-up quà tặng, feed
+- [ ] Chọn tên miền đối thủ để theo dõi
 - [ ] Ghép bot Telegram thật (cần token)
 - [ ] Cài dịch vụ 24/7 (chờ đồng ý)
 - [ ] Nối Search Console; đưa lên tên miền thật

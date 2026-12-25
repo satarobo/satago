@@ -23,10 +23,13 @@ export async function addCompetitor(actor: Actor, domain: string, addedBy = 'ng�
 async function sitemapUrls(domain: string, http: SpyHttp) {
   const queue = (await http.sitemaps(domain).catch(() => [])).slice(0, 3);
   if (!queue.length) queue.push(`https://${domain}/sitemap.xml`);
-  const out = new Map<string, string | null>();
+  const out = new Map<string, string | null>(), seen = new Set<string>();
   for (let n = 0; queue.length && n < 8; n++) {
     try {
-      const feed = parseFeed(await http.get(queue.shift()!));
+      const next = queue.shift()!;
+      if (seen.has(next)) continue;
+      seen.add(next);
+      const feed = parseFeed(await http.get(next));
       for (const i of feed.items) if (i.url.startsWith('https://')) out.set(i.url, i.date);
       queue.push(...feed.children.filter((c) => /post|bai|blog|news|tin/i.test(c)), ...feed.children);
     } catch { /* sơ đồ trang lỗi hoặc cấm đọc */ }

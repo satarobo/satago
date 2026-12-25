@@ -44,7 +44,9 @@ export async function discover(http: Http = liveHttp) {
     try { for (const s of await http.suggest(seed)) if (relevant(s)) found.push(row(s, `gợi ý Google: ${seed}`)); }
     catch (e) { errors.push((e as Error).message); }
   }
-  const result = await upsertKeywords(found.slice(0, GROWTH.newKeywordsPerDay));
+  // Gợi ý tìm kiếm ít khi có địa danh, nên ghép sẵn chủ đề với địa bàn (chưa có số lượt tìm).
+  const geo = GROWTH.geoBases.flatMap((b) => GROWTH.regions.map((r) => row(`${b} ${r}`, 'ghép địa lý', 'Từ khóa địa lý')));
+  const result = await upsertKeywords([...geo, ...found.slice(0, GROWTH.newKeywordsPerDay)]);
   return { added: result.added, errors: errors.length };
 }
 
