@@ -1,0 +1,19 @@
+# Vòng phản hồi
+
+Thu thập → Phân tích → Nhận diện → Đề xuất → Thử → Đo → Học → Cải tiến.
+
+| Bước | Thực hiện |
+|---|---|
+| Thu thập | Sự kiện trên web (tự đo), khách từ biểu mẫu, chi phí agent, CSV Search Console |
+| Nhận diện | 8 bộ phát hiện: ít nhấp, gần trang một, đang giảm, chuyển đổi tốt, truy cập không ra khách, nội dung cũ, cạnh tranh từ khóa, agent tốn kém. Ngưỡng ở `config/business.ts` (`DETECTORS`), thiếu mẫu thì không kết luận |
+| Đề xuất | Tự tạo thay đổi cho 3 loại (ít nhấp, gần trang một, không ra khách); loại còn lại xử lý tay |
+| Thử | Người có quyền bấm “Duyệt & áp dụng”; hệ thống lưu bản trước |
+| Đo | So trước/sau: cải thiện ≥10% thì giữ, kém ≥5% thì khôi phục, còn lại hoặc thiếu mẫu (<200 hiển thị hay <100 lượt xem) là chưa rõ |
+| Học | Ghi bài học vào sổ, dùng cho đề xuất lời nhắc |
+
+Giới hạn: so sánh trước–sau theo thời gian, **không phải A/B test**, nên mùa vụ hoặc thay đổi của Google có thể làm sai. “Đo kết quả” bấm tay, chưa tự chạy theo lịch.
+
+Chạy thử trọn vòng trên dữ liệu kiểm thử (chỉ trên CSDL riêng, được dùng trong `npm test` và `npm run test:e2e`): một thử nghiệm giữ, một khôi phục. Đó **không phải kết quả thật**.
+
+## Tự nâng cấp
+Đề xuất (lời nhắc / bản vá mã / tính năng / lỗi) → kiểm thử trên nhánh và thư mục riêng, chạy `tests/unit` trước và sau → chủ quản trị duyệt → gộp → hoàn tác được. Bản vá chỉ được chạm `app components lib config docs knowledge`, trừ phần đăng nhập, quyền, mã hoá, CSDL, cấu hình, kiểm thử. Kiểm thử bản vá là chạy mã của bản vá trên máy này, không cách ly tuyệt đối: đọc diff trước. Gộp xong cần build và khởi động lại. Lời nhắc chỉ được kiểm ràng buộc; so chất lượng hai phiên bản cần mô hình thật.
