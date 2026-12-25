@@ -1,0 +1,3 @@
+# DNA-14 — Growth & Investment (tóm tắt dành riêng website)
+
+DNA-14 gốc được lưu nguyên trong Drive, không đưa giả định tài chính chi tiết vào gói chuyển cho Claude. Website cần hỗ trợ chiến lược pilot → sản phẩm lặp lại → dữ liệu, an toàn/quality và tái ký → mở rộng khi đã kiểm chứng; không bán Media. Theo dõi KPI thực tế theo đoàn/trường/doanh nghiệp: lead đủ điều kiện, tỷ lệ chuyển đổi, tái ký, checklist và chất lượng học tập; chỉ hiển thị dashboard aggregate theo nguồn, quyền và dữ liệu thật, không tạo KPI/giá/đối tác giả. Các số liệu vận hành, doanh thu, đầu tư, giấy phép cần Owner/Finance/Operations xác minh; không xuất bản dự phóng nội bộ. Tài liệu gốc: xem `06_ENGINEERING/SOURCE_REGISTER.md`.

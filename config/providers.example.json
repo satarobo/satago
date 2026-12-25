@@ -1,0 +1,6 @@
+{
+  "_huong_dan": "Sao chép thành .data/providers.json (thư mục này không đưa lên git) rồi điền giá trị thật. Không điền vào tệp mẫu.",
+  "anthropicApiKey": "",
+  "gsc": { "siteUrl": "", "serviceAccountFile": "" },
+  "ga4": { "propertyId": "", "serviceAccountFile": "" }
+}

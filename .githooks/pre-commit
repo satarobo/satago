@@ -1,0 +1,4 @@
+#!/bin/sh
+# Chặn commit nếu gitleaks thấy secret (thiếu gitleaks cũng chặn).
+command -v gitleaks >/dev/null 2>&1 || { echo "Thiếu gitleaks — cài trước khi commit"; exit 1; }
+gitleaks protect --staged --redact --no-banner || exit 1

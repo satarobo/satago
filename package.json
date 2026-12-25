@@ -1,0 +1,51 @@
+{
+  "name": "satago-website",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "next dev -p 3600",
+    "build": "next build",
+    "start": "next start -p 3600",
+    "worker": "tsx worker/index.ts",
+    "typecheck": "node --max-old-space-size=3072 node_modules/typescript/bin/tsc --noEmit",
+    "test": "vitest run",
+    "test:unit": "vitest run tests/unit",
+    "test:e2e": "playwright test",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "tsx scripts/migrate.ts",
+    "db:generate": "drizzle-kit generate",
+    "seed": "tsx scripts/seed.ts",
+    "setup": "npm run db:up && npm run db:migrate && npm run seed",
+    "backup": "tsx scripts/backup.ts",
+    "restore:check": "tsx scripts/restore-check.ts",
+    "feedback:test-cycle": "tsx scripts/test-cycle.ts",
+    "check:pii": "tsx scripts/check-pii.ts"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0",
+    "@fontsource/be-vietnam-pro": "^5.3.1",
+    "drizzle-orm": "^0.45.4",
+    "next": "^16.5.3",
+    "postgres": "^4.3.0",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.66.1",
+    "@tailwindcss/postcss": "^4.3.5",
+    "@types/node": "^26.6.12",
+    "@types/react": "^19.3.4",
+    "@types/react-dom": "^19.3.0",
+    "drizzle-kit": "^0.31.11",
+    "tailwindcss": "^4.3.5",
+    "tsx": "^4.23.16",
+    "typescript": "5.9",
+    "vitest": "^5.1.2"
+  }
+}

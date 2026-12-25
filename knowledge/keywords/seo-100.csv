@@ -1,0 +1,101 @@
+﻿STT,Nhóm,Từ khóa,Intent đề xuất,URL Hub đề xuất,Ưu tiên seed,Trạng thái dữ liệu
+1,Siêu rộng,giáo dục trải nghiệm,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+2,Siêu rộng,học qua trải nghiệm,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+3,Siêu rộng,học ngoài lớp học,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+4,Siêu rộng,du lịch giáo dục,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+5,Siêu rộng,khám phá thế giới cho trẻ,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+6,Siêu rộng,kỹ năng sống cho trẻ,nhận biết,/chuong-trinh/trai-he-ky-nang,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+7,Siêu rộng,phát triển năng lực học sinh,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+8,Siêu rộng,hoạt động ngoại khóa,nhận biết,/chuong-trinh/ngoai-khoa-hoc-duong,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+9,Siêu rộng,giáo dục STEM,nhận biết,/chuong-trinh/stem-robotics,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+10,Siêu rộng,giáo dục Robotics,nhận biết,/chuong-trinh/stem-robotics,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+11,Siêu rộng,trải nghiệm thiên nhiên,nhận biết,/diem-den,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+12,Siêu rộng,giáo dục hướng nghiệp,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+13,Siêu rộng,giáo dục thực tế,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+14,Siêu rộng,du lịch học đường,nhận biết,/chuong-trinh/ngoai-khoa-hoc-duong,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+15,Siêu rộng,chương trình hè,nhận biết,/chuong-trinh/trai-he-ky-nang,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+16,Siêu rộng,trải nghiệm nghề nghiệp,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+17,Siêu rộng,học tập thực địa,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+18,Siêu rộng,hoạt động nhóm cho học sinh,nhận biết,/chuong-trinh/trai-he-ky-nang,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+19,Siêu rộng,giáo dục môi trường,nhận biết,/diem-den,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+20,Siêu rộng,gia đình và giáo dục,nhận biết,/kien-thuc/giao-duc-trai-nghiem,P3,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+21,Từ khóa dài,lợi ích của hoạt động trải nghiệm đối với học sinh tiểu học,thông tin,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+22,Từ khóa dài,cách thiết kế chương trình ngoại khóa theo khối lớp,thông tin,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+23,Từ khóa dài,trẻ học được gì khi tham quan nông trại,thông tin,/diem-den,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+24,Từ khóa dài,cách chuẩn bị cho con đi ngoại khóa cùng trường,thông tin,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+25,Từ khóa dài,checklist tổ chức chuyến đi cho học sinh tiểu học,thông tin,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+26,Từ khóa dài,cách chọn tour ngoại khóa phù hợp lứa tuổi,thông tin,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+27,Từ khóa dài,chương trình STEM thực địa cho học sinh lớp 5,thông tin,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+28,Từ khóa dài,ý tưởng tham quan làng nghề cho học sinh,thông tin,/diem-den,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+29,Từ khóa dài,cách đánh giá kết quả học tập sau chuyến đi,thông tin,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+30,Từ khóa dài,làm sao để giáo viên quản lý đoàn học sinh hiệu quả,thông tin,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+31,Từ khóa dài,kỹ năng tự lập trong trại hè cho trẻ em,thông tin,/chuong-trinh/trai-he-ky-nang,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+32,Từ khóa dài,hoạt động trải nghiệm cho học sinh THCS theo chủ đề,thông tin,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+33,Từ khóa dài,trải nghiệm robot trong nông nghiệp dành cho trẻ,thông tin,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+34,Từ khóa dài,tổ chức ngoại khóa một ngày cho trường tiểu học,thông tin,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+35,Từ khóa dài,phụ huynh cần hỏi gì trước khi con đi tour học đường,thông tin,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+36,Từ khóa dài,học sinh trải nghiệm nghề nghiệp tại doanh nghiệp như thế nào,thông tin,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+37,Từ khóa dài,cách chuẩn bị hoạt động nhóm an toàn cho học sinh,thông tin,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+38,Từ khóa dài,gợi ý chương trình trải nghiệm giáo dục tại Đà Nẵng,thông tin,/khu-vuc/da-nang,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+39,Từ khóa dài,tour giáo viên kết hợp tập huấn và team building,thông tin,/chuong-trinh/tour-giao-vien,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+40,Từ khóa dài,trại hè trải nghiệm thiên nhiên cho học sinh cấp 2,thông tin,/chuong-trinh/trai-he-ky-nang,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+41,Chuyên ngành,chương trình hoạt động trải nghiệm hướng nghiệp,thông tin B2B,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+42,Chuyên ngành,thiết kế learning outcome ngoại khóa,thông tin B2B,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+43,Chuyên ngành,giáo dục trải nghiệm ngoài nhà trường,thông tin B2B,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+44,Chuyên ngành,kế hoạch ngoại khóa học kỳ,thông tin B2B,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+45,Chuyên ngành,rubric đánh giá hoạt động trải nghiệm,thông tin B2B,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+46,Chuyên ngành,giáo dục STEM liên môn,thông tin B2B,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+47,Chuyên ngành,STEM thực địa,thông tin B2B,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+48,Chuyên ngành,robotics education thực hành,thông tin B2B,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+49,Chuyên ngành,học liệu trải nghiệm học đường,thông tin B2B,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+50,Chuyên ngành,quản lý rủi ro tour học sinh,thông tin B2B,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+51,Chuyên ngành,quy trình điểm danh đoàn học sinh,thông tin B2B,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+52,Chuyên ngành,điều hành tour giáo dục,thông tin B2B,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+53,Chuyên ngành,quản lý đoàn học sinh ngoại khóa,thông tin B2B,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+54,Chuyên ngành,SOP tổ chức ngoại khóa,thông tin B2B,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+55,Chuyên ngành,phối hợp giáo viên hướng dẫn viên tour,thông tin B2B,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+56,Chuyên ngành,giáo dục kỹ năng sống theo trải nghiệm,thông tin B2B,/chuong-trinh/trai-he-ky-nang,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+57,Chuyên ngành,tổ chức sự kiện giáo dục trường học,thông tin B2B,/chuong-trinh/su-kien-giao-duc,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+58,Chuyên ngành,báo cáo hoạt động trải nghiệm học sinh,thông tin B2B,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+59,Chuyên ngành,quyền riêng tư học sinh trong tour,thông tin B2B,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+60,Chuyên ngành,công nghệ quản lý tour học sinh,thông tin B2B,/guidego,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+61,Sản phẩm,tour ngoại khóa học sinh tiểu học,tư vấn/giao dịch,/chuong-trinh/ngoai-khoa-hoc-duong,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+62,Sản phẩm,tour ngoại khóa học sinh THCS,tư vấn/giao dịch,/chuong-trinh/ngoai-khoa-hoc-duong,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+63,Sản phẩm,tour học đường Đà Nẵng,tư vấn/giao dịch,/khu-vuc/da-nang,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+64,Sản phẩm,tour ngoại khóa học sinh TP.HCM,tư vấn/giao dịch,/khu-vuc/tp-hcm,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+65,Sản phẩm,tour trải nghiệm học sinh Quảng Ngãi,tư vấn/giao dịch,/khu-vuc/quang-ngai,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+66,Sản phẩm,tour nông trại cho học sinh,tư vấn/giao dịch,/diem-den,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+67,Sản phẩm,tour tham quan bảo tàng học sinh,tư vấn/giao dịch,/diem-den,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+68,Sản phẩm,tour trải nghiệm làng nghề,tư vấn/giao dịch,/diem-den,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+69,Sản phẩm,tour tham quan nhà máy cho học sinh,tư vấn/giao dịch,/diem-den,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+70,Sản phẩm,tour STEM Robotics cho trường học,tư vấn/giao dịch,/chuong-trinh/stem-robotics,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+71,Sản phẩm,workshop robot thực địa cho học sinh,tư vấn/giao dịch,/chuong-trinh/stem-robotics,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+72,Sản phẩm,trại hè kỹ năng sống cho trẻ,tư vấn/giao dịch,/chuong-trinh/trai-he-ky-nang,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+73,Sản phẩm,summer camp STEM cho học sinh,tư vấn/giao dịch,/chuong-trinh/trai-he-ky-nang,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+74,Sản phẩm,tour hướng nghiệp học sinh THCS,tư vấn/giao dịch,/chuong-trinh/ngoai-khoa-hoc-duong,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+75,Sản phẩm,tour giáo viên nghỉ dưỡng,tư vấn/giao dịch,/chuong-trinh/tour-giao-vien,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+76,Sản phẩm,tour gia đình kết hợp giáo dục,tư vấn/giao dịch,/chuong-trinh/tour-gia-dinh,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+77,Sản phẩm,team building giáo viên,tư vấn/giao dịch,/chuong-trinh/tour-giao-vien,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+78,Sản phẩm,ngày hội STEM trường học,tư vấn/giao dịch,/chuong-trinh/su-kien-giao-duc,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+79,Sản phẩm,đơn vị tổ chức ngoại khóa trường học,tư vấn/giao dịch,/chuong-trinh/ngoai-khoa-hoc-duong,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+80,Sản phẩm,tư vấn chương trình ngoại khóa theo lớp,tư vấn/giao dịch,/tu-van,P1,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+81,Từ khóa ngắn,ngoại khóa,khám phá/hỗn hợp,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+82,Từ khóa ngắn,tour học sinh,khám phá/hỗn hợp,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+83,Từ khóa ngắn,tour STEM,khám phá/hỗn hợp,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+84,Từ khóa ngắn,trại hè,khám phá/hỗn hợp,/chuong-trinh/trai-he-ky-nang,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+85,Từ khóa ngắn,tour giáo viên,khám phá/hỗn hợp,/chuong-trinh/tour-giao-vien,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+86,Từ khóa ngắn,tour gia đình,khám phá/hỗn hợp,/chuong-trinh/tour-gia-dinh,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+87,Từ khóa ngắn,farm giáo dục,khám phá/hỗn hợp,/diem-den,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+88,Từ khóa ngắn,tour bảo tàng,khám phá/hỗn hợp,/diem-den,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+89,Từ khóa ngắn,tour làng nghề,khám phá/hỗn hợp,/diem-den,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+90,Từ khóa ngắn,kỹ năng sống,khám phá/hỗn hợp,/chuong-trinh/trai-he-ky-nang,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+91,Từ khóa ngắn,hướng nghiệp,khám phá/hỗn hợp,/kien-thuc/giao-duc-trai-nghiem,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+92,Từ khóa ngắn,robotics tour,khám phá/hỗn hợp,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+93,Từ khóa ngắn,STEM tour,khám phá/hỗn hợp,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+94,Từ khóa ngắn,an toàn học đường,khám phá/hỗn hợp,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+95,Từ khóa ngắn,điểm danh đoàn,khám phá/hỗn hợp,/an-toan-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+96,Từ khóa ngắn,tour trải nghiệm,khám phá/hỗn hợp,/chuong-trinh/ngoai-khoa-hoc-duong,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+97,Từ khóa ngắn,du lịch STEM,khám phá/hỗn hợp,/chuong-trinh/stem-robotics,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+98,Từ khóa ngắn,team building trường học,khám phá/hỗn hợp,/chuong-trinh/su-kien-giao-duc,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+99,Từ khóa ngắn,tour đào tạo,khám phá/hỗn hợp,/chuong-trinh/tour-giao-vien,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản
+100,Từ khóa ngắn,GuideGo,khám phá/hỗn hợp,/guidego,P2,Seed chưa đo; xác minh SERP/dịch vụ trước xuất bản

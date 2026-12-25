@@ -1,0 +1,22 @@
+name: satago-web
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: satago
+      POSTGRES_DB: satago
+      # Chỉ lắng nghe trên 127.0.0.1 của máy này nên không đặt mật khẩu cho môi trường cục bộ.
+      POSTGRES_HOST_AUTH_METHOD: trust
+    ports:
+      - "127.0.0.1:5436:5432"
+    mem_limit: 512m
+    volumes:
+      - satago_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U satago -d satago"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+volumes:
+  satago_pg:

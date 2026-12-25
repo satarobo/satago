@@ -1,0 +1,159 @@
+import { execFileSync } from 'node:child_process';
+import { eq, sql } from 'drizzle-orm';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { closeDb, db } from '@/db/client';
+import { agentConfigs, agentRuns, entries, experiments, jobs, revisions, users } from '@/db/schema';
+import { enqueueAgent, reviewRun } from '@/lib/ai/runner';
+import { login, actorFromToken } from '@/lib/auth';
+import { addRedirect, createEntry, getPublished, publishDue, saveRevision, transition } from '@/lib/entries';
+import { decideProposal, proposeManual } from '@/lib/improve';
+import { processOne, retryJob } from '@/lib/jobs';
+import { createLead, getLead, listLeads, updateLead } from '@/lib/leads';
+import { kpis, addDays } from '@/lib/metrics';
+import { searchKnowledge } from '@/lib/rag';
+import type { Actor } from '@/lib/rbac';
+import { setSetting } from '@/lib/settings';
+import { runMigrations } from '../../scripts/migrate';
+import { seed } from '../../scripts/seed';
+import { testCycle } from '../../scripts/test-cycle';
+
+process.env.DATABASE_URL = process.env.TEST_DATABASE_URL ?? 'postgres://satago@127.0.0.1:5436/satago_test';
+const who: Record<string, Actor> = {};
+
+beforeAll(async () => {
+  await runMigrations();
+  await db.execute(sql`drop schema public cascade`); await db.execute(sql`create schema public`); await db.execute(sql`drop schema if exists drizzle cascade`);
+  await runMigrations();
+  await seed({ accountsFile: false });
+  for (const u of await db.select().from(users)) who[u.email.split('@')[0]] = { id: u.id, name: u.name, role: u.role as Actor['role'] };
+}, 120_000);
+afterAll(closeDb);
+
+const lead = { role: 'parent', name: 'Người Thử', email: 'thu@example.test', need: 'Cần tư vấn chương trình', consent: true, marketing: false, policyVersion: 'ban-nhap' };
+const article = { title: 'Bài kiểm thử quy trình', category: 'giao-duc-trai-nghiem', summary: 'Tóm tắt', body: 'Nội dung', sources: [['DNA', 'kho:DNA-05']], reviewerName: 'Người duyệt thử' };
+async function approve(id: string, revId: string) {
+  await transition(who['content-editor'], id, revId, 'advance');
+  for (let i = 0; i < 5; i++) await transition(who.reviewer, id, revId, 'advance');
+}
+
+describe('CMS: duyệt gắn với đúng phiên bản', () => {
+  it('bản cũ vẫn công khai khi bản mới chờ duyệt; sửa sau duyệt phải duyệt lại', async () => {
+    const e = await createEntry(who['content-editor'], 'article', 'bai-kiem-thu', article);
+    const v1 = e.latestRevisionId!;
+    await expect(transition(who.publisher, e.id, v1, 'publish')).rejects.toMatchObject({ status: 409 });
+    await approve(e.id, v1);
+    await expect(transition(who['content-editor'], e.id, v1, 'publish')).rejects.toMatchObject({ status: 403 });
+    await transition(who.publisher, e.id, v1, 'publish');
+    const v2 = await saveRevision(who['content-editor'], e.id, 1, { ...article, title: 'Tiêu đề bản hai' });
+    expect((await getPublished('knowledge', 'bai-kiem-thu'))!.data.title).toBe(article.title);
+    await expect(saveRevision(who['content-editor'], e.id, 1, article)).rejects.toMatchObject({ status: 409 });
+    await expect(transition(who.publisher, e.id, v2.id, 'publish')).rejects.toMatchObject({ status: 409 });
+    await expect(transition(who.publisher, e.id, v1, 'publish')).rejects.toMatchObject({ status: 409 });
+  });
+  it('trùng slug bị từ chối; không tự duyệt; hẹn giờ kiểm tra lại', async () => {
+    await expect(createEntry(who['content-editor'], 'topic', 'bai-kiem-thu', { title: 'x' })).rejects.toMatchObject({ status: 409 });
+    const e = await createEntry(who['content-editor'], 'article', 'bai-hen-gio', article);
+    await approve(e.id, e.latestRevisionId!);
+    await transition(who.publisher, e.id, e.latestRevisionId!, 'schedule', new Date(Date.now() + 60_000));
+    expect(await publishDue()).toBe(0);
+    expect(await publishDue(new Date(Date.now() + 120_000))).toBe(1);
+  });
+  it('chuyển hướng không được tạo vòng lặp', async () => {
+    await addRedirect(who['seo-lead'], '/a', '/b'); await addRedirect(who['seo-lead'], '/b', '/c');
+    await expect(addRedirect(who['seo-lead'], '/c', '/a')).rejects.toMatchObject({ status: 409 });
+  });
+});
+
+describe('CRM', () => {
+  it('gửi trùng chỉ tạo một khách; cùng khoá khác nội dung là 409', async () => {
+    const a = await createLead(lead, 'khoa-thu-0001'); const b = await createLead(lead, 'khoa-thu-0001');
+    expect(b).toMatchObject({ lead_ref: a.lead_ref, replay: true });
+    await expect(createLead({ ...lead, need: 'Nội dung khác hẳn' }, 'khoa-thu-0001')).rejects.toMatchObject({ status: 409 });
+    await expect(createLead({ ...lead, consent: false }, 'khoa-thu-0002')).rejects.toMatchObject({ status: 422 });
+    await expect(createLead({ ...lead, email: '', phone: '' }, 'khoa-thu-0003')).rejects.toMatchObject({ status: 422 });
+    expect(await listLeads(who.owner)).toHaveLength(1);
+  });
+  it('tư vấn viên chỉ mở được khách được giao; liên hệ được mã hoá', async () => {
+    const [row] = await listLeads(who['crm-manager']);
+    expect(row.contact).not.toContain('thu@example.test');
+    await updateLead(who['crm-manager'], row.id, { assigneeId: who.sales.id });
+    expect((await getLead(who.sales, row.id)).email).toBe('thu@example.test');
+    await expect(getLead(who.sales2, row.id)).rejects.toMatchObject({ status: 403 });
+    expect(await listLeads(who.sales2)).toHaveLength(0);
+    await expect(getLead(who.analyst, row.id)).rejects.toMatchObject({ status: 403 });
+    await expect(updateLead(who.sales, row.id, { status: 'CLOSED_LOST' })).rejects.toMatchObject({ status: 422 });
+    const raw = (await db.execute(sql`select email_enc from leads limit 1`)) as any;
+    expect(raw[0].email_enc).not.toContain('example');
+  });
+  it('số liệu chưa kết nối là null, không phải 0', async () => {
+    expect((await kpis(addDays(new Date(), -30), addDays(new Date(), 1), 'real')).search).toBeNull();
+  });
+});
+
+describe('Agent', () => {
+  it('chưa chọn nhà cung cấp thì bị chặn, không sinh lượt chạy hay chi phí', async () => {
+    await setSetting('ai_provider_mode', 'none');
+    const job = await enqueueAgent(who['ai-operator'], 'A01', { topic: 'trại hè' });
+    expect(await processOne()).toBe('blocked');
+    expect(await db.select().from(agentRuns)).toHaveLength(0);
+    await setSetting('ai_provider_mode', 'test');
+    await retryJob(who['ai-operator'], job!.id);
+    expect(await processOne()).toBe('succeeded');
+  });
+  it('chấp nhận kết quả chỉ tạo nháp, không xuất bản', async () => {
+    await enqueueAgent(who['ai-operator'], 'A06', { topic: 'bảo tàng' }); await processOne();
+    const [run] = await db.select().from(agentRuns).where(eq(agentRuns.agentCode, 'A06'));
+    expect(run.origin).toBe('test');
+    await reviewRun(who['ai-operator'], run.id, true);
+    const made = await db.execute(sql`select published_revision_id from entries where slug like ${'bao-tang%' + run.id.slice(0, 4)}`) as any;
+    expect(made[0].published_revision_id).toBeNull();
+    await expect(reviewRun(who['ai-operator'], run.id, true)).rejects.toMatchObject({ status: 409 });
+    await expect(reviewRun(who.analyst, run.id, true)).rejects.toMatchObject({ status: 403 });
+  });
+  it('cả 10 agent chạy được ở chế độ kiểm thử và đúng cấu trúc đầu ra', async () => {
+    for (let i = 1; i <= 10; i++) {
+      const code = `A${String(i).padStart(2, '0')}`;
+      await enqueueAgent(who.owner, code, { topic: 'giáo dục trải nghiệm', articleSlug: 'giao-duc-trai-nghiem-la-gi' });
+      expect(await processOne(), code).toBe('succeeded');
+    }
+  });
+  it('tạm dừng toàn bộ thì chặn', async () => {
+    await setSetting('agents_paused', true);
+    await enqueueAgent(who.owner, 'A02', {}); expect(await processOne()).toBe('blocked');
+    await setSetting('agents_paused', false);
+  });
+  it('chế độ thật bị chặn khi vượt trần ngân sách, không gọi mạng', async () => {
+    await setSetting('ai_provider_mode', 'live');
+    await db.update(agentConfigs).set({ monthlyBudgetUsd: 0 }).where(eq(agentConfigs.code, 'A03'));
+    const job = await enqueueAgent(who.owner, 'A03', {}); expect(await processOne()).toBe('blocked');
+    const [j] = await db.select().from(jobs).where(eq(jobs.id, job!.id));
+    expect(j.error).toContain('ngân sách');
+    await setSetting('ai_provider_mode', 'test');
+  });
+});
+
+describe('Vòng phản hồi đầy đủ trên dữ liệu kiểm thử', () => {
+  it('một thử nghiệm được giữ, một được khôi phục', async () => {
+    const result = await testCycle(who.owner);
+    expect(result.outcomes.sort()).toEqual(['kept', 'rolled_back']);
+    expect(await db.select().from(experiments)).toHaveLength(2);
+    expect((await kpis(addDays(new Date(), -60), addDays(new Date(), 1), 'real')).search).toBeNull();
+  });
+});
+
+describe('Đăng nhập và đề xuất nâng cấp', () => {
+  it('sai mật khẩu bị từ chối; phiên lạ không có quyền', async () => {
+    await expect(login('owner@satago.local', 'sai-mat-khau')).rejects.toMatchObject({ status: 401 });
+    expect(await actorFromToken('gia-mao')).toBeNull();
+  });
+  it('lời nhắc: đề xuất → kiểm thử → duyệt → hoàn tác', async () => {
+    const before = (await db.select().from(agentConfigs).where(eq(agentConfigs.code, 'A05')))[0].activePromptId;
+    const p = await proposeManual(who.owner, { kind: 'prompt', title: 'Thử', rationale: 'Rõ hơn', agentCode: 'A05', prompt: 'Lập brief ngắn gọn, nêu nguồn cho từng mục.' });
+    await expect(decideProposal(who['ai-operator'], p.id, 'test')).rejects.toMatchObject({ status: 403 });
+    await decideProposal(who.owner, p.id, 'test');
+    await decideProposal(who.owner, p.id, 'approve');
+    expect((await db.select().from(agentConfigs).where(eq(agentConfigs.code, 'A05')))[0].activePromptId).not.toBe(before);
+    await decideProposal(who.owner, p.id, 'rollback');
+    expect((await db.select().from(agentConfigs).where(eq(agentConfigs.code, 'A05')))[0].activePromptId).toBe(before);
+  });
+});
