@@ -64,3 +64,10 @@ it('cổng gộp kết nối của Supabase tắt prepared statement và bật m
   expect(connectionOptions('postgres://u:p@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres')).toMatchObject({ prepare: false, ssl: 'require' });
   expect(connectionOptions('postgres://satago@127.0.0.1:5436/satago')).not.toHaveProperty('ssl');
 });
+it('vai trò công khai của Supabase không đọc được bảng nào sau khi chạy migration', async () => {
+  await db.execute(sql`do $$ begin if not exists (select 1 from pg_roles where rolname = 'anon') then create role anon; end if; end $$`);
+  await db.execute(sql`grant all on all tables in schema public to anon`);
+  await runMigrations();
+  const rows = await db.execute(sql`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and has_table_privilege('anon', c.oid, 'select')`);
+  expect(rows.length).toBe(0);
+});

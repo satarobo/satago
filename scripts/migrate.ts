@@ -1,3 +1,4 @@
+import { sql } from 'drizzle-orm';
 import { migrate } from 'drizzle-orm/postgres-js/migrator';
 import { fileURLToPath } from 'node:url';
 import postgres from 'postgres';
@@ -18,6 +19,19 @@ export async function ensureDatabase() {
 export async function runMigrations() {
   await ensureDatabase();
   await migrate(db, { migrationsFolder: fileURLToPath(new URL('../db/migrations', import.meta.url)) });
+  await lockPublicRoles();
+}
+
+/** Supabase tự cấp quyền bảng cho vai trò công khai của Data API. Web không dùng API đó nên thu hồi, để lỡ bật lên cũng không lộ dữ liệu khách. */
+async function lockPublicRoles() {
+  await db.execute(sql`do $$ declare r text; begin
+    for r in select rolname from pg_roles where rolname in ('anon', 'authenticated') loop
+      execute format('revoke all on all tables in schema public from %I', r);
+      execute format('revoke all on all sequences in schema public from %I', r);
+      execute format('revoke all on all functions in schema public from %I', r);
+      execute format('alter default privileges in schema public revoke all on tables from %I', r);
+    end loop;
+  end $$`);
 }
 
 if (process.argv[1]?.endsWith('migrate.ts')) {
