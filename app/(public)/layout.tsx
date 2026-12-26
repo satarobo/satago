@@ -2,7 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { Header } from '@/components/nav';
 import { Tracker } from '@/components/tracker';
-import { SITE } from '@/config/business';
+import { COMPANY, SITE } from '@/config/business';
 
 const FOOTER: [string, [string, string][]][] = [
   ['Khám phá', [['/chuong-trinh', 'Chương trình'], ['/diem-den', 'Điểm đến'], ['/kien-thuc', 'Kiến thức'], ['/hoi-dap', 'Hỏi đáp']]],
@@ -22,7 +22,12 @@ export default function PublicLayout({ children }: { children: ReactNode }) {
             <nav key={title} aria-label={title}><p className="font-semibold">{title}</p><ul className="mt-2">{links.map(([href, label]) => <li key={href}><Link href={href} className="inline-block min-h-9 py-1 text-sm hover:underline">{label}</Link></li>)}</ul></nav>
           ))}
         </div>
-        <p className="wrap border-t border-white/20 py-4 text-xs">Thông tin pháp nhân, giấy phép và đầu mối liên hệ chính thức sẽ được công bố sau khi xác minh.</p>
+        <div className="wrap border-t border-white/20 py-4 text-xs leading-relaxed">
+          <p className="font-semibold">SataGo do {COMPANY.legalName} vận hành</p>
+          <p>Mã số doanh nghiệp: {COMPANY.taxId} {COMPANY.taxIssued}</p>
+          <p>Địa chỉ: {COMPANY.address}</p>
+          <p>Điện thoại: <a className="underline" href={COMPANY.phoneHref}>{COMPANY.phone}</a> · Email: <a className="underline" href={`mailto:${COMPANY.email}`}>{COMPANY.email}</a></p>
+        </div>
       </footer>
       <Tracker />
     </>

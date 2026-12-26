@@ -10,5 +10,8 @@ Thứ tự ưu tiên nguồn: quyết định mới nhất của chủ dự án 
 ## Cấm
 Mảng Media (thuộc SataMediaAI) · khóa học Robotics (thuộc Sata Robo) · tự đặt giá, lịch, chứng chỉ, thành tích, lời chứng thực, số khách · "số một/hàng đầu/duy nhất" · cam kết an toàn tuyệt đối · cam kết TOP Google · công bố GuideGo như đã phát hành · hotline/email/địa chỉ chưa xác minh · thu dữ liệu trẻ em.
 
+## Đã xác nhận (26/12/2026)
+Tên miền satago.vn; đơn vị vận hành, hotline, email, địa chỉ theo Sata Robo (`COMPANY` trong `config/business.ts`).
+
 ## Chưa xác minh (chờ chủ dự án)
-Tên miền, pháp nhân và giấy phép lữ hành, hotline/email/địa chỉ, chính sách đã duyệt, chương trình/giá/điểm đến thật, quyền ảnh, người kiểm duyệt.
+Giấy phép lữ hành, chính sách đã duyệt, chương trình/giá/điểm đến thật, quyền ảnh, người kiểm duyệt.

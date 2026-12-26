@@ -8,6 +8,16 @@ export const SITE = {
   promise: 'Con khám phá, cha mẹ an tâm, nhà trường tin tưởng',
 } as const;
 
+/** Đơn vị vận hành SataGo (chủ dự án xác nhận 26/12/2026, theo thông tin công bố trên satarobo.vn). */
+export const COMPANY = {
+  legalName: 'Công ty Cổ phần Công nghệ Giáo dục Sata Robo',
+  taxId: '0402301783',
+  taxIssued: 'do Sở Tài chính Thành phố Đà Nẵng cấp ngày 02/10/2025',
+  address: '211 Nguyễn Hữu Thọ, Phường Hòa Cường, Thành phố Đà Nẵng, Việt Nam',
+  phone: '0837.312.860', phoneHref: 'tel:+84837312860',
+  email: 'thongtin@satarobo.vn',
+} as const;
+
 export const ROLES = {
   owner: 'Chủ quản trị', product_editor: 'Biên tập sản phẩm', content_editor: 'Biên tập nội dung',
   reviewer: 'Người duyệt', publisher: 'Người xuất bản', seo_editor: 'Biên tập SEO', seo_lead: 'Trưởng SEO',
