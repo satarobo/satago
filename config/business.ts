@@ -76,7 +76,7 @@ export const OPPORTUNITY_WEIGHTS = { relevance: 30, intent: 25, gap: 20, demand:
 export const QA_WEIGHTS = { accuracy: 30, brand: 20, value: 20, privacy: 20, seo: 10 } as const;
 export const QA_PASS = 85;
 
-export const LEAD_LIMITS = { perWindow: 8, windowMinutes: 10, policyVersion: 'ban-nhap-2026-12' } as const;
+export const LEAD_LIMITS = { perWindow: 8, windowMinutes: 10, policyVersion: '1.0 (12/2026)' } as const;
 export const SESSION_HOURS = 12;
 export const MAX_UPLOAD_BYTES = 3 * 1024 * 1024;
 

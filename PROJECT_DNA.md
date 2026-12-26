@@ -14,4 +14,4 @@ Mảng Media (thuộc SataMediaAI) · khóa học Robotics (thuộc Sata Robo) �
 Tên miền satago.vn; đơn vị vận hành, hotline, email, địa chỉ theo Sata Robo (`COMPANY` trong `config/business.ts`).
 
 ## Chưa xác minh (chờ chủ dự án)
-Giấy phép lữ hành, chính sách đã duyệt, chương trình/giá/điểm đến thật, quyền ảnh, người kiểm duyệt.
+Giấy phép lữ hành, chương trình/giá/điểm đến thật, quyền ảnh, người kiểm duyệt.
