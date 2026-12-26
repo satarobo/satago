@@ -9,6 +9,7 @@
   "scripts": {
     "dev": "next dev -p 3600 -H 127.0.0.1",
     "build": "next build",
+    "vercel-build": "tsx scripts/vercel-build.ts",
     "start": "next start -p 3600 -H 127.0.0.1",
     "worker": "tsx worker/index.ts",
     "typecheck": "node --max-old-space-size=3072 node_modules/typescript/bin/tsc --noEmit",

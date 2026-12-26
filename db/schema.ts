@@ -35,6 +35,9 @@ export const assets = pgTable('assets', {
   id: id(), fileName: text('file_name').notNull(), mime: text('mime').notNull(), size: integer('size').notNull(), alt: text('alt').notNull(),
   rightsStatus: text('rights_status').notNull().default('unknown'), licenseNote: text('license_note'), uploadedBy: uuid('uploaded_by'), createdAt: created(),
 });
+/** Nội dung ảnh (base64, tối đa 3 MB). Để ở bảng riêng cho danh sách ảnh nhẹ. */
+export const assetFiles = pgTable('asset_files', { assetId: uuid('asset_id').primaryKey().references(() => assets.id, { onDelete: 'cascade' }), base64: text('base64').notNull() });
+export const rateLimits = pgTable('rate_limits', { key: text('key').primaryKey(), windowStart: at('window_start').notNull(), hits: integer('hits').notNull() });
 
 export const leads = pgTable('leads', {
   id: id(), ref: text('ref').notNull().unique(), role: text('role').notNull(), name: text('name').notNull(), organization: text('organization'),

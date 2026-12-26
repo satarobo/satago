@@ -13,8 +13,8 @@ const DUMMY = hashPassword('khong-ton-tai');
 
 export async function login(email: string, password: string): Promise<string> {
   const key = email.toLowerCase().trim();
-  rateLimit(`login:${key}`, 6, 5 * 60_000);
-  rateLimit('login:all', 120, 5 * 60_000);
+  await rateLimit(`login:${key}`, 6, 5 * 60_000);
+  await rateLimit('login:all', 120, 5 * 60_000);
   const [user] = await db.select().from(users).where(eq(users.email, key));
   const ok = verifyPassword(password, user?.passwordHash ?? DUMMY);
   if (!user || !user.active || !ok) throw new AppError(401, 'BAD_LOGIN', 'Email hoặc mật khẩu không đúng.');

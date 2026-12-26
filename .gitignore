@@ -11,3 +11,4 @@ playwright-report/
 .DS_Store
 test-results-anh/
 test-results/
+.vercel

@@ -1,7 +1,7 @@
 import { randomInt } from 'node:crypto';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
-import { contentPlan, entries } from '@/db/schema';
+import { contentPlan, entries, settings } from '@/db/schema';
 import { audit } from '../audit';
 import { AppError } from '../errors';
 import { providerConfig } from '../keys';
@@ -138,6 +138,15 @@ export async function handle(api: Api, update: any, now = Date.now()) {
     console.error((e as Error).message);
     await send(api, e instanceof AppError ? e.message : 'Lệnh chưa thực hiện được.');
   }
+}
+
+/** Nhận lệnh do Telegram gọi tới (khi không có tiến trình nền). Mỗi cập nhật chỉ chạy một lần, kể cả khi Telegram gửi lại. */
+export async function receive(api: Api, update: any) {
+  if (!Number.isSafeInteger(update?.update_id)) return;
+  const next = update.update_id + 1;
+  const claimed = await db.insert(settings).values({ key: 'telegram_offset', value: next })
+    .onConflictDoUpdate({ target: settings.key, set: { value: next }, setWhere: sql`(${settings.value})::text::bigint < ${next}` }).returning({ key: settings.key });
+  if (claimed.length) await handle(api, update);
 }
 
 export async function poll(api: Api) {

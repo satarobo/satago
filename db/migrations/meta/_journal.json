@@ -15,6 +15,13 @@
       "when": 1798211940055,
       "tag": "0001_illegal_sinister_six",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1798274713887,
+      "tag": "0002_vercel",
+      "breakpoints": true
     }
   ]
 }
