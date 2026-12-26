@@ -8,7 +8,7 @@ import { readAsset, saveAsset } from '@/lib/assets';
 import { rateLimit } from '@/lib/guard';
 import { createLead } from '@/lib/leads';
 import { setSetting } from '@/lib/settings';
-import { receive, type Api } from '@/lib/telegram/bot';
+import { ensureWebhook, receive, type Api } from '@/lib/telegram/bot';
 import { notifyNewLeads } from '@/lib/telegram/leads';
 import { runMigrations } from '../../scripts/migrate';
 
@@ -70,4 +70,10 @@ it('vai trò công khai của Supabase không đọc được bảng nào sau kh
   await runMigrations();
   const rows = await db.execute(sql`select c.relname from pg_class c join pg_namespace n on n.oid = c.relnamespace where n.nspname = 'public' and c.relkind = 'r' and has_table_privilege('anon', c.oid, 'select')`);
   expect(rows.length).toBe(0);
+});
+it('chỉ đăng ký địa chỉ nhận lệnh Telegram khi có thay đổi', async () => {
+  expect(await ensureWebhook(api, 's'.repeat(32), 't1')).toBe(true);
+  expect(await ensureWebhook(api, 's'.repeat(32), 't1')).toBe(false);
+  expect(await ensureWebhook(api, 's'.repeat(32), 't2')).toBe(true);
+  expect(sent.map((x) => x.method)).toEqual(['setWebhook', 'setWebhook']);
 });

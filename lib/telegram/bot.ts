@@ -3,6 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { db } from '@/db/client';
 import { contentPlan, entries, settings } from '@/db/schema';
 import { audit } from '../audit';
+import { sha256 } from '../crypto';
 import { AppError } from '../errors';
 import { providerConfig } from '../keys';
 import { getSetting, setSetting, siteUrl } from '../settings';
@@ -138,6 +139,16 @@ export async function handle(api: Api, update: any, now = Date.now()) {
     console.error((e as Error).message);
     await send(api, e instanceof AppError ? e.message : 'Lệnh chưa thực hiện được.');
   }
+}
+
+/** Đăng ký địa chỉ nhận lệnh với Telegram; chỉ gọi lại khi địa chỉ, bot hoặc mã bí mật đổi. */
+export async function ensureWebhook(api: Api | null, secret = process.env.CRON_SECRET, token = providerConfig().telegramBotToken) {
+  if (!api || !secret) return false;
+  const url = `${siteUrl()}/api/telegram`, mark = sha256(`${url}|${secret}|${token}`);
+  if ((await getSetting('telegram_webhook', '')) === mark) return false;
+  await api('setWebhook', { url, secret_token: secret, allowed_updates: ['message', 'callback_query'], max_connections: 5 });
+  await setSetting('telegram_webhook', mark);
+  return true;
 }
 
 /** Nhận lệnh do Telegram gọi tới (khi không có tiến trình nền). Mỗi cập nhật chỉ chạy một lần, kể cả khi Telegram gửi lại. */
