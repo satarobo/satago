@@ -5,7 +5,7 @@ set -uo pipefail
 main() {
   cd "$(dirname "$0")/.." || exit 1
   exec 9>deploy/.lock; flock -n 9 || exit 0
-  local repo="${REPO:-https://github.com/satago-vn/satago.git}" sha old new src ok=0
+  local repo="${REPO:-https://github.com/satarobo/satago.git}" sha old new src ok=0
   log() { echo "$(date '+%F %T') $*"; }
   dc() { docker compose --env-file deploy/.env -f deploy/compose.yml "$@"; }
   use() { sed -i '/^IMAGE=/d' deploy/.env; echo "IMAGE=$1" >> deploy/.env; }
