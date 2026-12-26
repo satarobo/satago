@@ -10,6 +10,9 @@ const FOOTER: [string, [string, string][]][] = [
   ['Liên hệ', [['/tu-van', 'Gửi yêu cầu tư vấn'], ['/lien-he', 'Liên hệ'], ['/hop-tac', 'Hợp tác'], ['/chinh-sach/quyen-rieng-tu', 'Quyền riêng tư'], ['/chinh-sach/dieu-khoan', 'Điều khoản'], ['/chinh-sach/cookie', 'Cookie']]],
 ];
 
+/** Trang công khai không được giữ khách chờ quá lâu khi cơ sở dữ liệu trục trặc. */
+export const maxDuration = 20;
+
 export default function PublicLayout({ children }: { children: ReactNode }) {
   return (
     <>

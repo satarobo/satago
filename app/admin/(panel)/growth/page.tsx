@@ -24,7 +24,7 @@ export default async function Growth() {
   const [plan, report, rivals, spy, lessons, paused, auto, beat, chat] = await Promise.all([
     todayPlan(), buildReport(), competitorList(), latestSpy(), currentLessons(), getSetting('growth_paused', false), getSetting('autopilot', false), getSetting<number>('worker_heartbeat', 0), pairedChat(),
   ]);
-  const alive = Date.now() - beat < 60_000;
+  const alive = Date.now() - beat < (process.env.VERCEL ? 35 * 60_000 : 60_000);
   return (
     <>
       <Title>Agent tăng trưởng</Title>

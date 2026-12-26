@@ -61,7 +61,7 @@ it('đường chạy việc nền từ chối khi thiếu hoặc sai mã', async
   expect((await call(`Bearer ${'a'.repeat(32)}`)).status).toBe(200);
 });
 it('cổng gộp kết nối của Supabase tắt prepared statement và bật mã hoá', () => {
-  expect(connectionOptions('postgres://u:p@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres')).toMatchObject({ prepare: false, ssl: 'require' });
+  expect(connectionOptions('postgres://u:p@aws-0-ap-southeast-1.pooler.supabase.com:6543/postgres')).toMatchObject({ prepare: false, ssl: 'require', max_pipeline: 1 });
   expect(connectionOptions('postgres://satago@127.0.0.1:5436/satago')).not.toHaveProperty('ssl');
 });
 it('vai trò công khai của Supabase không đọc được bảng nào sau khi chạy migration', async () => {
