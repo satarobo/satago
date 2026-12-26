@@ -3,6 +3,7 @@ import { growthTick, recover } from '../lib/growth/scheduler';
 import { tick } from '../lib/jobs';
 import { setSetting } from '../lib/settings';
 import { poll, send, telegramApi } from '../lib/telegram/bot';
+import { notifyNewLeads } from '../lib/telegram/leads';
 
 const interval = Number(process.env.WORKER_INTERVAL_MS ?? 5000);
 let stopping = false;
@@ -25,10 +26,13 @@ async function loop(name: string, pause: number, fn: () => Promise<unknown>) {
 console.log(`Tiến trình nền đang chạy, chu kỳ ${interval}ms. Ctrl+C để dừng.`);
 // GROWTH=off (dùng cho kiểm thử): chỉ chạy hàng đợi, không gọi mạng, không Telegram.
 const growth = process.env.GROWTH !== 'off';
+// TELEGRAM=on: vẫn báo khách mới và nhận lệnh dù agent tăng trưởng đang tắt.
+const telegram = growth || process.env.TELEGRAM === 'on';
 await Promise.all([
   loop('hàng đợi', interval, async () => { await setSetting('worker_heartbeat', Date.now()); await tick(); }),
   growth && loop('tăng trưởng', 30_000, () => { const api = telegramApi(); return growthTick({ send: (t) => send(api, t) }); }),
-  growth && loop('telegram', 1000, async () => { const api = telegramApi(); if (api) await poll(api); else await wait(30_000); }),
+  telegram && loop('báo khách mới', 10_000, () => notifyNewLeads(telegramApi())),
+  telegram && loop('telegram', 1000, async () => { const api = telegramApi(); if (api) await poll(api); else await wait(30_000); }),
 ]);
 lock.release();
 await closeDb();

@@ -10,9 +10,10 @@ import { vnAt, vnDay } from '@/lib/growth/time';
 import { planDay, testDeps, WRITER, writeArticle } from '@/lib/growth/writer';
 import { illustrate } from '@/lib/growth/image';
 import { upsertKeywords } from '@/lib/keywords';
-import { createGiftLead } from '@/lib/leads';
+import { createGiftLead, createLead, privacyAction } from '@/lib/leads';
 import { getSetting, setSetting } from '@/lib/settings';
 import { handle, newPairCode, pairedChat, type Api } from '@/lib/telegram/bot';
+import { notifyNewLeads } from '@/lib/telegram/leads';
 import { runMigrations } from '../../scripts/migrate';
 import { seed } from '../../scripts/seed';
 
@@ -80,6 +81,25 @@ describe('telegram', () => {
     expect(['approved', 'published']).toContain(after.status);
     await handle(api, button(7, `ok:${p.id}:${e.latestRevisionId!.slice(0, 8)}`));
     expect(sent.at(-1)!.body.text).toBe('Bài này đã được xử lý.');
+  });
+  it('báo khách mới đúng một lần, không lộ thông tin liên hệ, gửi lỗi thì gửi lại', async () => {
+    const { lead_ref } = await createLead({ role: 'school', name: 'Nguyễn Thử Nghiệm', phone: '0900000123', email: 'thu@example.com', need: 'Cần tư vấn riêng cho trường', region: 'da-nang', groupSize: 40, consent: true, policyVersion: 'x' }, 'telegram-test-1');
+    const broken: Api = async () => { throw new Error('Telegram sendMessage: lỗi mạng'); };
+    expect(await notifyNewLeads(null)).toBe(0);
+    expect(await notifyNewLeads(broken)).toBe(0);
+    const from = sent.length;
+    expect(await notifyNewLeads(api)).toBeGreaterThan(0);
+    expect(await notifyNewLeads(api)).toBe(0);
+    const mine = sent.slice(from).filter((s) => s.body.text.includes(lead_ref));
+    expect(mine.length).toBe(1);
+    expect(mine[0].body.chat_id).toBe(7);
+    expect(mine[0].body.text).toContain('Đà Nẵng');
+    expect(mine[0].body.text).toContain('/admin/crm/');
+    expect(sent.slice(from).map((s) => s.body.text).join('\n')).not.toMatch(/Nguyễn|0900000123|example\.com|tư vấn riêng/);
+    // Xoá theo yêu cầu cũng xoá lịch sử hoạt động: không được coi là khách mới lần nữa.
+    const [lead] = await db.select().from(leads).where(eq(leads.ref, lead_ref));
+    await privacyAction({ id: null, name: 'Kiểm thử', role: 'owner' }, lead.id, 'delete');
+    expect(await notifyNewLeads(api)).toBe(0);
   });
   it('dừng thì không lên bài mới', async () => {
     await handle(api, msg(7, '/tamdung'));

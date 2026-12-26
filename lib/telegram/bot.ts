@@ -72,7 +72,7 @@ async function command(api: Api, text: string): Promise<string | void> {
     case '/vieclam': return planMessage(api);
     case '/trangthai': {
       const beat = await getSetting<number>('worker_heartbeat', 0);
-      return `Agent: ${(await getSetting('growth_paused', false)) ? 'ĐANG DỪNG' : 'đang chạy'}\nTự đăng: ${(await getSetting('autopilot', false)) ? 'bật' : 'tắt'}\nNhịp gần nhất: ${beat ? `${Math.round((Date.now() - beat) / 1000)} giây trước` : 'chưa có'}`;
+      return `Agent: ${process.env.GROWTH === 'off' ? 'tắt trên máy chủ' : (await getSetting('growth_paused', false)) ? 'ĐANG DỪNG' : 'đang chạy'}\nTự đăng: ${(await getSetting('autopilot', false)) ? 'bật' : 'tắt'}\nNhịp gần nhất: ${beat ? `${Math.round((Date.now() - beat) / 1000)} giây trước` : 'chưa có'}`;
     }
     case '/tukhoa': {
       const r = await rankReport();

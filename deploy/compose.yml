@@ -12,6 +12,8 @@ x-app: &app
     SHOW_SAMPLE_DATA: "false"
     # Agent tăng trưởng (gọi mạng, tự đăng bài) tắt cho tới khi chủ dự án đồng ý bật.
     GROWTH: ${GROWTH:-off}
+    # Báo khách mới qua Telegram; chỉ gửi khi đã có token và đã ghép đôi.
+    TELEGRAM: "on"
   volumes:
     - ../.data:/app/.data
 services:

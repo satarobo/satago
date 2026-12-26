@@ -29,6 +29,9 @@ Tìm bài đang xếp cao → chỉ đọc cấu trúc (tôn trọng robots) →
 1. Nhắn @BotFather, tạo bot, lấy token.
 2. `npm run telegram:setup`, dán token vào dòng ẩn (không gửi token qua chat).
 3. Gửi cho bot lệnh `/ghep <mã>` hiện trên màn hình. Gõ `/help` để xem lệnh.
+4. Có khách mới thì bot báo trong khoảng 10 giây, mỗi khách một lần (`lib/telegram/leads.ts`). Tin không chứa tên, số điện thoại, email; xem trong CRM.
+
+Chạy với `GROWTH=off` mà vẫn cần báo khách: đặt `TELEGRAM=on`. Trên VPS: `docker compose --env-file deploy/.env -f deploy/compose.yml exec worker node_modules/.bin/tsx scripts/telegram-setup.ts`.
 
 ## Chạy 24/7
 `npm run build && node scripts/service.mjs install` (gỡ: `uninstall`). Lệnh này ghi hai LaunchAgent vào `~/Library/LaunchAgents`. Dịch vụ chỉ chạy khi tài khoản macOS đã đăng nhập.
