@@ -4,7 +4,7 @@ import { spawnSync } from 'node:child_process';
 import { randomBytes } from 'node:crypto';
 import { createInterface } from 'node:readline';
 
-const REF = 'ihrrqowwfpliovoimysc', HOST = process.env.SUPABASE_POOLER ?? '__POOLER__', VPS = 'satarobo-vps', CLI = 'vercel@69.10.0';
+const REF = 'ihrrqowwfpliovoimysc', HOST = process.env.SUPABASE_POOLER ?? 'aws-1-ap-southeast-1.pooler.supabase.com', VPS = 'satarobo-vps', CLI = 'vercel@69.10.0';
 const die = (m) => { console.error(`\n${m}`); process.exit(1); };
 const ssh = (cmd, input) => { const r = spawnSync('ssh', [VPS, cmd], { input, encoding: 'utf8' }); if (r.status) die(`Lỗi khi nối VPS: ${r.stderr.trim()}`); return r.stdout; };
 const rl = createInterface({ input: process.stdin, output: process.stdout });
