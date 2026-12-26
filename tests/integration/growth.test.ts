@@ -8,6 +8,7 @@ import { growthTick, reports } from '@/lib/growth/scheduler';
 import { addCompetitor, spy } from '@/lib/growth/spy';
 import { vnAt, vnDay } from '@/lib/growth/time';
 import { planDay, testDeps, WRITER, writeArticle } from '@/lib/growth/writer';
+import { illustrate } from '@/lib/growth/image';
 import { upsertKeywords } from '@/lib/keywords';
 import { createGiftLead } from '@/lib/leads';
 import { getSetting, setSetting } from '@/lib/settings';
@@ -125,5 +126,15 @@ describe('quà tặng và đối thủ', () => {
     urls = [...urls, 'https://doithu.example/trai-he-moi'];
     expect((await spy(http)).filter((s) => s.kind === 'viết bài').length).toBe(1);
     expect((await db.select().from(competitorPages)).length).toBe(2);
+  });
+});
+
+describe('ảnh bài viết', () => {
+  const data = { title: 'Bài thử', body: '## Một\n\nx\n\n## Hai\n\nx\n\n## Ba\n\nx' };
+  it('vẽ ảnh bìa và ảnh giữa bài; vẽ hỏng thì bỏ qua, không chặn đăng bài', async () => {
+    const webp = Buffer.from('RIFF\x04\x00\x00\x00WEBPVP8 ', 'latin1');
+    const ok = await illustrate(WRITER, async () => webp, data);
+    expect([Boolean(ok.imageId), Boolean(ok.imageId2)]).toEqual([true, true]);
+    expect(await illustrate(WRITER, async () => { throw new Error('hết lượt'); }, data)).toEqual({});
   });
 });

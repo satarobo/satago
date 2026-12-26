@@ -1,3 +1,4 @@
+import { coverSrc } from '@/config/images';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -27,7 +28,7 @@ export default async function Page({ params, searchParams }: Props) {
   const d = item.data;
   if (item.kind === 'category') return (
     <>
-      <Hero title={d.title} lead={d.summary}><SampleBadge origin={item.origin} /></Hero>
+      <Hero title={d.title} lead={d.summary} image={coverSrc(slug, d)}><SampleBadge origin={item.origin} /></Hero>
       <div className="wrap"><Breadcrumb items={[['Chương trình', '/chuong-trinh'], [d.title]]} /><Markdown source={d.body} /></div>
       <ViewEvent name="view_hub" slug={slug} />
       <ProgramList base={`/chuong-trinh/${slug}`} params={await flat(searchParams)} category={slug} />
@@ -39,7 +40,7 @@ export default async function Page({ params, searchParams }: Props) {
   const href = `/tu-van?program=${slug}`;
   return (
     <>
-      <Hero title={d.title} lead={d.summary}><SampleBadge origin={item.origin} /></Hero>
+      <Hero title={d.title} lead={d.summary} image={coverSrc(slug, d)}><SampleBadge origin={item.origin} /></Hero>
       <div className="wrap">
         <Breadcrumb items={[['Chương trình', '/chuong-trinh'], [d.title]]} />
         <div className="grid gap-8 pb-12 lg:grid-cols-[1fr_320px]">

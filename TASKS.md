@@ -14,6 +14,9 @@
 - [ ] Kết nối API GSC/GA4/Trends; sao lưu định kỳ
 - [ ] Viết test cho các mục “có nhưng chưa test” và “một phần” trong ma trận
 
+## Ảnh
+- [ ] Người duyệt xem lại ảnh minh họa; thay bằng ảnh thật có quyền sử dụng khi có chuyến đi.
+
 ## G6 Agent tăng trưởng
 - [x] Viết → chấm → đăng (≥85), tự rút bài học
 - [x] Đã chạy thật: từ khóa gợi ý, chủ đề xu hướng, rút bài học, đọc sơ đồ trang một website (trên CSDL thử)

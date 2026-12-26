@@ -1,3 +1,4 @@
+import { coverSrc } from '@/config/images';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound, permanentRedirect } from 'next/navigation';
@@ -25,7 +26,7 @@ export default async function Page({ params }: Props) {
   const programs = (await listPublished(['program'])).filter((p) => p.data.destinations?.includes(slug) || p.data.themes?.some((t: string) => d.themes?.includes(t))).slice(0, 3);
   return (
     <>
-      <Hero title={d.title} lead={d.summary}><SampleBadge origin={item.origin} /></Hero>
+      <Hero title={d.title} lead={d.summary} image={coverSrc(slug, d)}><SampleBadge origin={item.origin} /></Hero>
       <div className="wrap pb-10">
         <Breadcrumb items={[['Điểm đến', '/diem-den'], [d.title]]} />
         <p className="flex flex-wrap gap-1">{[...labels(REGIONS, d.region), ...labels(THEMES, d.themes), ...labels(GRADE_BANDS, d.gradeBands)].map((c) => <span key={c} className="badge">{c}</span>)}</p>

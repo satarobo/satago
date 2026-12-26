@@ -1,4 +1,8 @@
 # CHANGELOG
+## 0.3.0 — 25/12/2026 (chạy trên máy)
+- Ảnh minh họa tạo bằng AI cho các trang, chương trình, điểm đến và bài viết; bộ 12 biểu tượng 3D; hiệu ứng rê chuột, hiện dần, ảnh đầu trang.
+- Agent tự vẽ ảnh bìa và ảnh giữa bài khi viết (`lib/growth/image.ts`).
+- `robots.txt` cho phép ảnh bài viết; dữ liệu cấu trúc bài viết có ảnh.
 ## 0.2.0 — 25/12/2026 (chạy trên máy)
 - Agent tăng trưởng: viết và đăng bài, chấm điểm, tự học, từ khóa, đối thủ, báo cáo, Telegram.
 - Giao diện Kiến thức mới; pop-up quà tặng; feed, IndexNow.

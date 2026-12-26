@@ -43,7 +43,7 @@ export const KINDS = {
       { name: 'faq', label: 'Câu hỏi thường gặp', type: 'pairs', pair: ['Câu hỏi', 'Trả lời'] }, { name: 'sources', label: 'Nguồn tham khảo', type: 'pairs', pair: ['Tên nguồn', 'Đường dẫn hoặc vị trí'], required: true },
       { name: 'reviewerName', label: 'Người kiểm duyệt', type: 'text', required: true }, { name: 'keyword', label: 'Từ khóa chính', type: 'text' },
       { name: 'ctaLabel', label: 'Nhãn nút kêu gọi', type: 'text' }, { name: 'ctaHref', label: 'Đường dẫn nút (nội bộ)', type: 'text' },
-      { name: 'related', label: 'Slug bài liên quan (mỗi dòng một)', type: 'lines' }, { name: 'imageId', label: 'Mã ảnh (từ thư viện)', type: 'text' }, ...meta] },
+      { name: 'related', label: 'Slug bài liên quan (mỗi dòng một)', type: 'lines' }, { name: 'imageId', label: 'Mã ảnh (từ thư viện)', type: 'text' }, { name: 'imageId2', label: 'Mã ảnh giữa bài (không bắt buộc)', type: 'text' }, ...meta] },
   faq: { label: 'Hỏi đáp', area: 'content', namespace: 'faq', path: () => '/hoi-dap', steps: contentSteps,
     fields: [{ ...title, label: 'Câu hỏi' }, { name: 'group', label: 'Nhóm', type: 'text' }, { name: 'body', label: 'Trả lời', type: 'markdown', required: true }] },
   page: { label: 'Trang tĩnh', area: 'content', namespace: 'page', path: (s) => `/${s}`, steps: contentSteps, fields: [title, summary, { name: 'body', label: 'Nội dung', type: 'markdown', required: true }, ...meta] },

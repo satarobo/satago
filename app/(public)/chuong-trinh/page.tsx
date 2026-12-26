@@ -1,3 +1,4 @@
+import { PAGE_IMAGES, staticImage } from '@/config/images';
 import type { Metadata } from 'next';
 import { flat, type SearchParams } from '@/components/filters';
 import { ProgramList } from '@/components/program-list';
@@ -11,7 +12,7 @@ export async function generateMetadata({ searchParams }: { searchParams: SearchP
 export default async function Page({ searchParams }: { searchParams: SearchParams }) {
   return (
     <>
-      <Hero title="Chương trình trải nghiệm" lead="Chọn theo khối lớp, chủ đề, khu vực và thời lượng." />
+      <Hero image={staticImage(PAGE_IMAGES['chuong-trinh'])} title="Chương trình trải nghiệm" lead="Chọn theo khối lớp, chủ đề, khu vực và thời lượng." />
       <div className="wrap"><Breadcrumb items={[['Chương trình']]} /></div>
       <ProgramList base="/chuong-trinh" params={await flat(searchParams)} />
     </>

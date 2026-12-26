@@ -5,8 +5,9 @@ import { headings, Markdown } from '@/components/markdown';
 import { ArticleCard, Cover, readingMinutes } from '@/components/article';
 import { GiftCard, GiftPopup } from '@/components/gift';
 import { ViewEvent } from '@/components/tracker';
-import { Breadcrumb, Empty, EntryCard, Hero, JsonLd, SampleBadge, Section } from '@/components/ui';
+import { Breadcrumb, Empty, EntryCard, Hero, JsonLd, Photo, SampleBadge, Section } from '@/components/ui';
 import { KNOWLEDGE_CATEGORIES, SITE } from '@/config/business';
+import { coverSrc } from '@/config/images';
 import { findRedirect, getPublished, listPublished } from '@/lib/entries';
 import { entryMetadata } from '@/lib/seo';
 import { siteUrl } from '@/lib/settings';
@@ -37,7 +38,7 @@ export default async function Page({ params }: Props) {
     const list = await articlesOf(slug);
     return (
       <>
-        <Hero title={d.title} lead={d.summary}><span className="badge">{category}</span></Hero>
+        <Hero title={d.title} lead={d.summary} image={coverSrc(slug, d)}><span className="badge">{category}</span></Hero>
         <div className="wrap"><Breadcrumb items={[['Kiến thức', '/kien-thuc'], [d.title]]} /><Markdown source={d.body} /></div>
         <Section title="Bài trong cụm">{list.length ? <div className="grid-cards">{list.map((a) => <EntryCard key={a.id} item={a} />)}</div> : <Empty>Bài viết đang được biên soạn.</Empty>}</Section>
         <ViewEvent name="view_hub" slug={slug} />
@@ -47,6 +48,10 @@ export default async function Page({ params }: Props) {
   const all = await listPublished(['article']);
   const related = [...all.filter((a) => d.related?.includes(a.slug)), ...all.filter((a) => a.id !== item.id && !d.related?.includes(a.slug) && (a.data.topic === d.topic || a.data.category === d.category))].slice(0, 3);
   const toc = headings(d.body);
+  // Ảnh giữa bài đặt trước đề mục thứ ba (chỉ khi bài có ảnh này).
+  const sections = String(d.body ?? '').split(/^(?=## )/m);
+  const cut = Math.min(sections.length - 1, sections[0].startsWith('## ') ? 2 : 3);
+  const cover = coverSrc(slug, d);
   const cta = { label: d.ctaLabel || 'Trao đổi với SataGo', href: /^\/(?!\/)[^\\]*$/.test(d.ctaHref ?? '') ? d.ctaHref : '/tu-van' };
   const faq: [string, string][] = d.faq ?? [];
   const contents = [...toc, ...(faq.length ? [{ id: 'cau-hoi-thuong-gap', text: 'Câu hỏi thường gặp' }] : []), { id: 'nguon-tham-khao', text: 'Nguồn tham khảo' }];
@@ -63,10 +68,10 @@ export default async function Page({ params }: Props) {
             </p>
             <p className="mt-2 flex flex-wrap gap-2"><Link href={`/kien-thuc?category=${d.category}`} className="badge">{category}</Link><SampleBadge origin={item.origin} /></p>
           </header>
-          <div className="mt-5"><Cover data={d} hero /></div>
+          <div className="mt-5"><Cover slug={slug} data={d} hero /></div>
           <p className="mt-5 rounded-r-xl border-l-4 border-accent bg-soft p-4"><strong>Trả lời nhanh: </strong>{d.quickAnswer || d.summary}</p>
           <nav aria-label="Mục lục" className="card mt-5"><p className="font-semibold">Mục lục</p><ol className="mt-2 list-decimal pl-5 text-sm">{contents.map((h) => <li key={h.id}><a className="inline-block py-1 text-primary underline" href={`#${h.id}`}>{h.text}</a></li>)}</ol></nav>
-          <Markdown source={d.body} />
+          {d.imageId2 && cut > 0 ? <><Markdown source={sections.slice(0, cut).join('')} /><Photo src={`/api/media/${d.imageId2}`} alt={`Ảnh minh họa: ${d.title}`} className="my-6 aspect-[16/9] rounded-[20px]" /><Markdown source={sections.slice(cut).join('')} /></> : <Markdown source={d.body} />}
           {faq.length > 0 && <section className="prose-s"><h2 id="cau-hoi-thuong-gap">Câu hỏi thường gặp</h2>{faq.map(([q, a]) => <div key={q}><h3>{q}</h3><p>{a}</p></div>)}</section>}
           <section className="prose-s"><h2 id="nguon-tham-khao">Nguồn tham khảo</h2><ul>{(d.sources ?? []).map(([t, u]: [string, string]) => <li key={t + u}>{/^https:\/\//.test(u) ? <a href={u} rel="noopener nofollow" target="_blank">{t}</a> : `${t}${u.startsWith('kho:') ? ' (tài liệu nội bộ)' : ` — ${u}`}`}</li>)}</ul></section>
           <aside className="mt-8 rounded-2xl border border-line bg-soft p-6"><p className="h3">Muốn SataGo cùng thiết kế chuyến đi?</p><p className="mt-1 text-sm text-muted">Nói cho chúng tôi độ tuổi, số học sinh và mục tiêu học tập.</p><Link href={cta.href} className="btn-primary mt-4" data-cta="article_cta">{cta.label}</Link></aside>
@@ -75,7 +80,7 @@ export default async function Page({ params }: Props) {
       </div>
       <GiftPopup />
       {related.length > 0 && <Section title="Bài liên quan" soft><div className="grid-cards">{related.map((a) => <ArticleCard key={a.id} item={a} />)}</div></Section>}
-      {item.origin === 'real' && <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.summary, datePublished: item.publishedAt, dateModified: item.updatedAt, author: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: `${siteUrl()}/kien-thuc/${slug}` }} />}
+      {item.origin === 'real' && <JsonLd data={{ '@context': 'https://schema.org', '@type': 'Article', headline: d.title, description: d.summary, ...(cover ? { image: siteUrl() + cover } : {}), datePublished: item.publishedAt, dateModified: item.updatedAt, author: { '@type': 'Organization', name: SITE.name }, mainEntityOfPage: `${siteUrl()}/kien-thuc/${slug}` }} />}
       <ViewEvent name="view_article" slug={slug} />
     </>
   );

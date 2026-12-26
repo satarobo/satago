@@ -16,15 +16,17 @@ import { requirePermission, type Actor } from '../rbac';
 import { getSetting } from '../settings';
 import { normalize, slugify } from '../text';
 import { fetchText, outline, overlap, shingles, type Outline } from '../web/fetch';
+import { codexPicture, illustrate, type Picture } from './image';
 import { currentLessons, type Ask } from './learn';
 import { vnAt, vnDay } from './time';
 
 export const WRITER: Actor = { id: null, name: 'Agent viết bài', role: 'owner' };
 export type Page = Outline & { url: string };
-export type Deps = { ask: Ask; search: (keyword: string) => Promise<string[]>; read: (url: string) => Promise<Page> };
+export type Deps = { ask: Ask; search: (keyword: string) => Promise<string[]>; read: (url: string) => Promise<Page>; picture?: Picture };
 
 const searchSchema = z.object({ results: z.array(z.object({ url: z.string(), title: z.string() })) });
 export const liveDeps: Deps = {
+  picture: codexPicture,
   ask: (a) => runCli(a),
   search: async (keyword) => {
     const res = await runCli({
@@ -213,7 +215,8 @@ export async function writeArticle(planId: string, deps?: Deps) {
   const data = { ...toData(best.d, [...new Set(best.d.sources)].map((u) => [cut(titleOf.get(u)!, 160), u])), keyword: plan.keyword, reviewerName: `Chấm tự động ${best.score}/100` };
   const base = slugify(best.d.title).slice(0, 80);
   const [taken] = await db.select({ id: entries.id }).from(entries).where(and(eq(entries.namespace, 'knowledge'), eq(entries.slug, base)));
-  const entry = await createEntry(WRITER, 'article', taken ? `${base}-${planId.slice(0, 4)}` : base, data, origin === 'test' ? 'sample' : 'real');
+  const pictures = use.picture ? await illustrate(WRITER, use.picture, data) : {};
+  const entry = await createEntry(WRITER, 'article', taken ? `${base}-${planId.slice(0, 4)}` : base, { ...data, ...pictures }, origin === 'test' ? 'sample' : 'real');
   await set({ status: 'review', entryId: entry.id, title: data.title });
   if (await getSetting('autopilot', false)) await approvePlan(WRITER, planId);
   return (await db.select().from(contentPlan).where(eq(contentPlan.id, planId)))[0];

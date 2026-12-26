@@ -1,6 +1,8 @@
 // Ngưỡng và danh mục của hệ agent tăng trưởng. Giờ theo Việt Nam (UTC+7).
 export const GROWTH = {
   utcOffsetHours: 7,
+  /** Ảnh minh họa: trần mỗi ngày, bề rộng, chất lượng WebP, thời gian chờ. */
+  images: { perDay: 40, width: 1600, quality: 80, timeoutMs: 300_000 },
   /** Pop-up quà tặng: cuộn tới tỉ lệ này hoặc sau số giây này; đóng thì nghỉ từng này ngày. */
   popup: { scrollRatio: 0.4, delaySeconds: 30, snoozeDays: 7 },
   /** Khung đăng sáng, chiều, tối (mặc định, chưa phải số đo; đổi ở đây). */

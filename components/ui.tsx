@@ -2,6 +2,7 @@ import Link from 'next/link';
 import type { ReactNode } from 'react';
 import { DURATIONS, GRADE_BANDS, REGIONS, THEMES } from '@/config/business';
 import { kindSpec } from '@/config/fields';
+import { coverSrc, staticImage } from '@/config/images';
 import type { Published } from '@/lib/entries';
 import { siteUrl } from '@/lib/settings';
 
@@ -21,21 +22,35 @@ export function Breadcrumb({ items }: { items: [string, string?][] }) {
     </nav>
   );
 }
-export function Hero({ title, lead, children }: { title: string; lead?: string; children?: ReactNode }) {
+/** Ảnh minh họa: luôn ghi chú để người xem không hiểu là ảnh chuyến đi thật. */
+export function Photo({ src, alt = '', eager, className = '' }: { src: string; alt?: string; eager?: boolean; className?: string }) {
   return (
-    <section className="border-b border-line bg-soft">
-      <div className="wrap py-10 md:py-16">
-        <h1 className="h1 max-w-3xl">{title}</h1>
-        {lead && <p className="mt-3 max-w-2xl text-lg text-muted">{lead}</p>}
-        {children && <div className="mt-6">{children}</div>}
+    <figure className={`photo ${className}`}>
+      <img src={src} alt={alt} loading={eager ? 'eager' : 'lazy'} fetchPriority={eager ? 'high' : undefined} width={1600} height={900} />
+      <figcaption>Ảnh minh họa</figcaption>
+    </figure>
+  );
+}
+export const Icon = ({ name, className = 'h-20 w-20' }: { name: string; className?: string }) => <img src={`/img/icon/${name}.webp`} alt="" width={240} height={240} loading="lazy" className={`icon-3d ${className}`} />;
+
+export function Hero({ title, lead, image, children }: { title: string; lead?: string; image?: string | null; children?: ReactNode }) {
+  return (
+    <section className="hero-bg border-b border-line">
+      <div className={`wrap py-10 md:py-16 ${image ? 'grid items-center gap-8 lg:grid-cols-[1.05fr_1fr]' : ''}`}>
+        <div>
+          <h1 className="h1 max-w-3xl">{title}</h1>
+          {lead && <p className="mt-3 max-w-2xl text-lg text-muted">{lead}</p>}
+          {children && <div className="mt-6">{children}</div>}
+        </div>
+        {image && <Photo src={image} eager className="aspect-[16/10] rounded-[28px] shadow-xl" />}
       </div>
     </section>
   );
 }
 export const Section = ({ title, lead, children, soft }: { title: string; lead?: string; children: ReactNode; soft?: boolean }) => (
   <section className={soft ? 'bg-soft' : ''}>
-    <div className="wrap py-10 md:py-14">
-      <h2 className="h2">{title}</h2>
+    <div className="wrap reveal py-10 md:py-14">
+      <h2 className="h2 title-bar">{title}</h2>
       {lead && <p className="mt-2 max-w-2xl text-muted">{lead}</p>}
       <div className="mt-6">{children}</div>
     </div>
@@ -47,10 +62,11 @@ export const labels = (map: Record<string, string>, values?: string[] | string) 
 
 export function EntryCard({ item }: { item: Published }) {
   const d = item.data;
+  const src = coverSrc(item.slug, d);
   const chips = [...labels(GRADE_BANDS, d.gradeBands), ...labels(THEMES, d.themes), ...labels(REGIONS, d.regions ?? d.region), ...labels(DURATIONS, d.duration)];
   return (
-    <article className="card relative flex flex-col gap-3 hover:border-primary-light">
-      {d.imageId ? <img src={`/api/media/${d.imageId}`} alt="" loading="lazy" className="aspect-[16/9] w-full rounded-xl object-cover" />
+    <article className="card lift relative flex flex-col gap-3">
+      {src ? <Photo src={src} className="aspect-[16/9] rounded-xl" />
         : <div aria-hidden className="flex aspect-[16/9] items-center justify-center rounded-xl bg-soft"><img src="/brand/symbol.svg" alt="" className="h-12 opacity-60" /></div>}
       <SampleBadge origin={item.origin} />
       <h3 className="h3"><Link href={kindSpec(item.kind).path(item.slug)} className="after:absolute after:inset-0">{d.title}</Link></h3>
@@ -61,8 +77,10 @@ export function EntryCard({ item }: { item: Published }) {
 }
 export function CtaBand({ title, href, label }: { title: string; href: string; label: string }) {
   return (
-    <section className="bg-primary text-white">
-      <div className="wrap flex flex-col items-start gap-4 py-10 md:flex-row md:items-center md:justify-between">
+    <section className="relative isolate overflow-hidden bg-primary text-white">
+      <img src={staticImage('cta')} alt="" loading="lazy" className="absolute inset-0 -z-20 h-full w-full object-cover" />
+      <div aria-hidden className="absolute inset-0 -z-10 bg-gradient-to-r from-ink/95 via-primary/85 to-primary/55" />
+      <div className="wrap flex flex-col items-start gap-4 py-12 md:flex-row md:items-center md:justify-between md:py-16">
         <p className="h2 max-w-2xl">{title}</p>
         <Link href={href} className="btn bg-white text-primary hover:bg-soft" data-cta={label}>{label}</Link>
       </div>

@@ -1,5 +1,6 @@
 # PROGRESS
 ## 25/12/2026
+- Thêm ảnh minh họa AI, biểu tượng 3D và hiệu ứng cho toàn bộ trang công khai; agent viết bài tự vẽ ảnh.
 - G0–G1: lược đồ, nghiệp vụ, agent, vòng phản hồi.
 - G2: website công khai + khu quản trị, `next build` đạt.
 - G3: 12 kịch bản trình duyệt đạt (1440px, 390px); ma trận `docs/NGHIEM_THU.csv`: 24 đạt, 16 có nhưng chưa test, 27 một phần, 3 chưa làm (số tại thời điểm G3).

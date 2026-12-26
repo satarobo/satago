@@ -1,4 +1,5 @@
 import { notFound } from 'next/navigation';
+import { coverSrc, PAGE_IMAGES, staticImage } from '@/config/images';
 import { getPublished } from '@/lib/entries';
 import { Markdown } from './markdown';
 import { Breadcrumb, CtaBand, Hero, SampleBadge } from './ui';
@@ -9,7 +10,7 @@ export async function StaticPage({ namespace, slug, parents = [] }: { namespace:
   const d = item.data;
   return (
     <>
-      <Hero title={d.title} lead={d.summary}><SampleBadge origin={item.origin} />{d.policyVersion && <span className="badge ml-2">Phiên bản {d.policyVersion}</span>}</Hero>
+      <Hero title={d.title} lead={d.summary} image={d.imageId ? coverSrc(slug, d) : PAGE_IMAGES[slug] && staticImage(PAGE_IMAGES[slug])}><SampleBadge origin={item.origin} />{d.policyVersion && <span className="badge ml-2">Phiên bản {d.policyVersion}</span>}</Hero>
       <div className="wrap pb-12"><Breadcrumb items={[...parents, [d.title]]} />
         {(d.location || d.deadline) && <p className="text-muted">{[d.location, d.deadline && `Hạn nộp ${d.deadline}`].filter(Boolean).join(' · ')}</p>}
         <Markdown source={d.body} />

@@ -1,13 +1,14 @@
+import { PAGE_IMAGES, staticImage } from '@/config/images';
 import type { SearchParams } from './filters';
 import { flat } from './filters';
 import { LeadForm } from './lead-form';
 import { Breadcrumb, Hero } from './ui';
 
-export async function Contact({ title, lead, crumb, searchParams, role }: { title: string; lead: string; crumb: string; searchParams: SearchParams; role?: string }) {
+export async function Contact({ page, title, lead, crumb, searchParams, role }: { page: string; title: string; lead: string; crumb: string; searchParams: SearchParams; role?: string }) {
   const p = await flat(searchParams);
   return (
     <>
-      <Hero title={title} lead={lead} />
+      <Hero title={title} lead={lead} image={staticImage(PAGE_IMAGES[page])} />
       <div className="wrap max-w-3xl pb-12">
         <Breadcrumb items={[[crumb]]} />
         {(p.program || p.destination) && <p className="mb-3">Bạn đang hỏi về: <strong>{p.program ?? p.destination}</strong></p>}

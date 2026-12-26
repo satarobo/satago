@@ -14,6 +14,12 @@ Máy tắt qua mốc nào thì chạy bù khi bật lại, không làm trùng.
 ## Cách viết một bài
 Tìm bài đang xếp cao → chỉ đọc cấu trúc (tôn trọng robots) → viết mới → cổng cứng (nguồn, độ dài, cụm cấm, liên hệ cá nhân, trùng cụm từ > 3%, trùng ý định) → một lượt AI chấm độc lập → sửa tối đa 2 vòng → **chỉ ≥ 85/100 và không lỗi chặn mới đăng**. Sau mỗi 3 bài tự rút bài học (chỉ được siết thêm luật; quay lại được bằng `/hoantac`).
 
+## Ảnh
+- Ảnh dựng sẵn ở `public/img` (khai báo trong `config/images.ts`), vẽ bằng `npx tsx scripts/make-images.ts` (chỉ vẽ ảnh còn thiếu).
+- Mỗi bài mới: agent nhờ Codex (đăng nhập ChatGPT trên máy) vẽ ảnh bìa và ảnh giữa bài, tối đa `images.perDay` ảnh mỗi ngày; dùng hạn mức của tài khoản ChatGPT. Vẽ hỏng thì bài vẫn đăng với bìa theo chuyên mục.
+- Bài cũ chưa có ảnh: `npx tsx scripts/article-images.ts`.
+- Mọi ảnh đều ghi “Ảnh minh họa”. Đây không phải ảnh chuyến đi thật của SataGo; thay bằng ảnh thật khi có. Không vẽ bản đồ, cờ, logo, chữ.
+
 ## Bật, tắt
 - Viết ngay: `npm run write:now -- 3` (đừng chạy khi tiến trình nền đang chạy).
 - Dừng: `/tamdung` hoặc nút “Dừng agent”. Bài đã hẹn giờ vẫn đăng; muốn gỡ thì lưu trữ trong CMS.

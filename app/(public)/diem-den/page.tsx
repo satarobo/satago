@@ -1,3 +1,4 @@
+import { PAGE_IMAGES, staticImage } from '@/config/images';
 import type { Metadata } from 'next';
 import { Filters, flat, type SearchParams } from '@/components/filters';
 import { Breadcrumb, Empty, EntryCard, Hero, Pager } from '@/components/ui';
@@ -16,7 +17,7 @@ export default async function Page({ searchParams }: { searchParams: SearchParam
   const list = filterList(all, p, { region: 'region', theme: 'themes', grade: 'gradeBands' });
   return (
     <>
-      <Hero title="Điểm đến giáo dục" lead="Chỉ công bố điểm đến sau khi đã xác minh." />
+      <Hero image={staticImage(PAGE_IMAGES['diem-den'])} title="Điểm đến giáo dục" lead="Chỉ công bố điểm đến sau khi đã xác minh." />
       <div className="wrap">
         <Breadcrumb items={[['Điểm đến']]} />
         <div className="grid gap-6 py-6 lg:grid-cols-[260px_1fr]">
