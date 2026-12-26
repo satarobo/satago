@@ -1,0 +1,8 @@
+tunnel: 66234721-0725-47f2-927d-4f48103d5661
+credentials-file: /etc/cloudflared/satago.json
+ingress:
+  - hostname: satago.vn
+    service: http://web:3600
+  - hostname: www.satago.vn
+    service: http://web:3600
+  - service: http_status:404

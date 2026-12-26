@@ -1,0 +1,68 @@
+# Bản chạy thật cho satago.vn. Chạy từ thư mục gốc:
+#   docker compose --env-file deploy/.env -f deploy/compose.yml up -d
+name: satago-prod
+x-app: &app
+  image: ${IMAGE:-satago-prod-app:latest}
+  restart: unless-stopped
+  init: true
+  mem_limit: 512m
+  environment: &env
+    DATABASE_URL: postgres://satago:${POSTGRES_PASSWORD:?}@db:5432/satago
+    SITE_URL: ${SITE_URL:?}
+    SHOW_SAMPLE_DATA: "false"
+    # Agent tăng trưởng (gọi mạng, tự đăng bài) tắt cho tới khi chủ dự án đồng ý bật.
+    GROWTH: ${GROWTH:-off}
+  volumes:
+    - ../.data:/app/.data
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: satago
+      POSTGRES_DB: satago
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?}
+    mem_limit: 256m
+    volumes:
+      - pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U satago -d satago"]
+      interval: 3s
+      timeout: 3s
+      retries: 20
+  init:
+    <<: *app
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+      args:
+        SITE_URL: ${SITE_URL:?}
+    restart: "no"
+    command: ["sh", "-c", "node_modules/.bin/tsx scripts/migrate.ts && node_modules/.bin/tsx scripts/seed.ts"]
+    depends_on:
+      db: { condition: service_healthy }
+  web:
+    <<: *app
+    ports:
+      - "127.0.0.1:3600:3600"
+    depends_on:
+      init: { condition: service_completed_successfully }
+  worker:
+    <<: *app
+    mem_limit: 384m
+    command: ["node_modules/.bin/tsx", "worker/index.ts"]
+    depends_on:
+      init: { condition: service_completed_successfully }
+  tunnel:
+    image: cloudflare/cloudflared:latest
+    restart: unless-stopped
+    user: "1000:1000"
+    mem_limit: 128m
+    command: ["tunnel", "--no-autoupdate", "--config", "/etc/cloudflared/config.yml", "run"]
+    volumes:
+      - ./cloudflared.yml:/etc/cloudflared/config.yml:ro
+      - ../.data/cloudflared/satago.json:/etc/cloudflared/satago.json:ro
+    depends_on:
+      - web
+volumes:
+  pg:
